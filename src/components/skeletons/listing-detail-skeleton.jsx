@@ -38,9 +38,9 @@ function ListingDetailsSkeleton() {
           ))}
         </div>
 
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-          <Skeleton className="size-12 shrink-0 rounded-xl md:hidden" />
-          <Skeleton className="h-12 min-w-0 flex-1 rounded-lg md:w-40 md:flex-none" />
+        <div className="flex min-w-0 items-center gap-3">
+          <Skeleton className="size-11 shrink-0 rounded-full md:hidden" />
+          <Skeleton className="h-11 min-w-0 flex-1 rounded-lg md:h-12 md:w-40 md:flex-none" />
         </div>
       </div>
     </div>
@@ -49,7 +49,7 @@ function ListingDetailsSkeleton() {
 
 function SellerSkeleton() {
   return (
-    <div className="order-3 rounded-2xl bg-card p-4 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
+    <div className="order-3 rounded-2xl bg-card px-4 pt-3 pb-4 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
       <div className="space-y-4 md:space-y-5">
         <div className="flex min-h-11 items-center gap-3 md:gap-4">
           <Skeleton className="size-12 shrink-0 rounded-full md:size-14" />
@@ -141,7 +141,7 @@ export function ListingDetailSkeleton() {
   return (
     <div aria-hidden="true" className="flex min-w-0 flex-col gap-4 md:gap-8">
       <section className="rounded-3xl bg-card p-3 shadow-sm ring-1 ring-border md:p-8">
-        <div className="grid gap-5 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
+        <div className="grid gap-3 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
           <div className="contents xl:flex xl:flex-col xl:gap-5">
             <div className="order-1 min-w-0 xl:order-none">
               <ListingPhotoGallerySkeleton />

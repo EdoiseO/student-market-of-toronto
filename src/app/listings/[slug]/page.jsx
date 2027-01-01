@@ -167,10 +167,10 @@ export default async function ListingDetailPage({ params }) {
   }));
 
   return (
-    <main className="min-h-screen min-w-0 overflow-x-clip bg-zinc-100 px-4 pt-4 pb-28 dark:bg-background md:p-8">
+    <main className="min-h-screen min-w-0 overflow-x-clip bg-zinc-100 px-4 pt-2 pb-28 dark:bg-background max-md:[&_:is(a,button)]:scroll-mb-[calc(5rem+env(safe-area-inset-bottom))] md:p-8">
       <div className="mx-auto flex min-w-0 w-full max-w-[1440px] flex-col gap-4 md:gap-8">
         <section className="rounded-3xl bg-white p-3 shadow-sm ring-1 ring-zinc-200 dark:bg-card dark:ring-border md:p-8">
-          <div className="grid gap-5 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
+          <div className="grid gap-3 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
             <div className="contents xl:flex xl:flex-col xl:gap-5">
               <div className="order-1 min-w-0 xl:order-none">
                 <ListingPhotoCarousel photos={photos} title={listing.title} />
@@ -243,7 +243,7 @@ export default async function ListingDetailPage({ params }) {
                     </div>
                   </div>
 
-                  <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div className="md:hidden">
                       <FavouriteButton
                         listingId={listing.id}
@@ -256,14 +256,14 @@ export default async function ListingDetailPage({ params }) {
                       listingStatus={listing.status}
                       sellerId={listing.seller_id}
                       currentUserId={user?.id ?? null}
-                      className="h-auto min-h-12 max-w-full min-w-0 flex-1 py-2 text-center whitespace-normal md:flex-none"
+                      className="h-auto min-h-11 max-w-full min-w-0 flex-1 py-1 text-center whitespace-normal max-md:leading-4 md:min-h-12 md:flex-none md:py-2"
                     />
                   </div>
                 </CardContent>
               </Card>
 
               <Card className="order-3 rounded-2xl border-zinc-200 bg-white py-0 shadow-none dark:bg-card dark:ring-border md:rounded-[2rem] xl:order-none">
-                <CardContent className="space-y-4 p-4 md:space-y-5 md:p-7">
+                <CardContent className="space-y-4 px-4 pt-3 pb-4 md:space-y-5 md:p-7">
                   {seller?.id ? (
                     <Link
                       href={`/profile/${seller.id}`}
