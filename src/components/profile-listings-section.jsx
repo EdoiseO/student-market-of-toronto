@@ -28,14 +28,7 @@ import {
 } from "@/components/ui/sheet";
 import { useLanguage } from "@/context/LanguageContext";
 import { getTranslatedCategoryTitle, normalizeCategoryValue } from "@/lib/categories";
-
-function formatPrice(price, language) {
-  return new Intl.NumberFormat(language === "fr" ? "fr-CA" : "en-CA", {
-    style: "currency",
-    currency: "CAD",
-    maximumFractionDigits: 0,
-  }).format(Number(price ?? 0));
-}
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 
 function getCategorySlugFromValue(value) {
   return normalizeCategoryValue(value)
@@ -317,7 +310,7 @@ export function ProfileListingsSection({ listings, sellerSchool }) {
               key={listing.id}
               badge={listing.badge}
               title={listing.title}
-              price={formatPrice(listing.price, language)}
+              price={formatListingPrice(listing.price, language)}
               meta={listing.location || sellerSchool || t.torontoMeetup}
               imageUrls={(listing.listing_images ?? []).map((image) => image.image_url)}
               href={`/listings/${listing.slug}`}

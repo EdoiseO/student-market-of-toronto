@@ -9,6 +9,7 @@ import {
   LISTING_APPROVAL_STATUS_VALUES,
   isListingApprovalSetupMissing,
 } from "@/lib/listing-approval";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import { translations } from "@/lib/translations";
 import { createClient } from "@/utils/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,6 +63,7 @@ const dashboardTabs = [
 
 function normalizeDashboardListing(
   listing,
+  language,
   dashboardStatus = listing.status,
   messageCount = 0,
 ) {
@@ -75,7 +77,7 @@ function normalizeDashboardListing(
     title: listing.title,
     meta: listing.location ?? "",
     imageUrl: getPrimaryImageUrl(listing.listing_images),
-    price: Number.isFinite(numericPrice) ? `$${numericPrice.toFixed(2)}` : "—",
+    price: formatListingPrice(numericPrice, language),
     priceValue: Number.isFinite(numericPrice) ? numericPrice : null,
     createdAt: listing.created_at,
     category: normalizeCategoryValue(listing.category),
@@ -193,6 +195,7 @@ export default async function DashboardPage({ searchParams }) {
   const ownedItems = (myListings ?? []).map((listing) =>
     normalizeDashboardListing(
       listing,
+      language,
       listing.status,
       contactCountByListingId[listing.id] ?? 0,
     )
@@ -206,7 +209,7 @@ export default async function DashboardPage({ searchParams }) {
         : favourite.listings,
     )
     .filter(Boolean)
-    .map((listing) => normalizeDashboardListing(listing, "favourite"))
+    .map((listing) => normalizeDashboardListing(listing, language, "favourite"))
     : [];
 
   return (

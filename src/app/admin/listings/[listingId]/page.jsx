@@ -10,6 +10,7 @@ import { getModerationDisplayName, getUserModerationRole, isModerationRole } fro
 import { createAdminClient, getLatestAuthUser } from "@/lib/supabase-admin";
 import { translations } from "@/lib/translations";
 import { getServerSession } from "@/lib/server-session";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 
 const LISTING_IMAGE_LIMIT = 10;
 
@@ -94,11 +95,7 @@ export default async function AdminListingApprovalReviewPage({ params, searchPar
     slug: listingRow.slug,
     title: listingRow.title ?? t.listing,
     description: listingRow.description ?? "",
-    price: new Intl.NumberFormat(language === "fr" ? "fr-CA" : "en-CA", {
-      style: "currency",
-      currency: "CAD",
-      maximumFractionDigits: 0,
-    }).format(Number(listingRow.price ?? 0)),
+    price: formatListingPrice(listingRow.price, language),
     location: listingRow.location ?? t.torontoMeetup,
     imageUrl: getPrimaryListingImageUrl(listingRow.listing_images),
         images: (listingRow.listing_images ?? []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((image) => image.image_url).filter(Boolean),

@@ -110,20 +110,13 @@ import {
 import { subscribeToConversationMessageInserts } from "@/lib/message-realtime.mjs";
 import { subscribeToNotificationUpdates } from "@/lib/notification-realtime.mjs";
 import { focusFirstInvalidField } from "@/lib/focus-first-invalid-field";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import {
   MESSAGE_BODY_MAX_LENGTH,
   countUnicodeCodePoints,
   validateMessageBody,
 } from "@/lib/write-field-contracts.mjs";
 import { createClient } from "@/utils/supabase/client";
-
-function formatPrice(price, language) {
-  return new Intl.NumberFormat(language === "fr" ? "fr-CA" : "en-CA", {
-    style: "currency",
-    currency: "CAD",
-    maximumFractionDigits: 0,
-  }).format(Number(price ?? 0));
-}
 
 function formatAttachmentSize(bytes, language) {
   return new Intl.NumberFormat(language === "fr" ? "fr-CA" : "en-CA", {
@@ -1406,7 +1399,7 @@ export function MessagesThread({
                     {conversation.listing.title}
                   </p>
                   <p className="mt-1 truncate text-xs font-semibold text-zinc-900 dark:text-foreground">
-                    {formatPrice(conversation.listing.price, language)}
+                    {formatListingPrice(conversation.listing.price, language)}
                   </p>
                   <p className="mt-0.5 truncate text-[0.6875rem] leading-4 text-zinc-500 dark:text-muted-foreground md:text-xs">
                     {conversation.listing.location || t.torontoMeetup}

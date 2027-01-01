@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CardImage } from "@/components/card-image";
 import { ListingGrid } from "@/components/listing-grid";
 import { getListingBadgeKey } from "@/lib/listing-badges";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import { getNearbyPageNumbers, parseCatalogPage } from "@/lib/catalog-pagination.mjs";
 import { translations } from "@/lib/translations";
 import { createClient } from "@/utils/supabase/server";
@@ -127,7 +128,7 @@ export default async function CategoryAllPage({ params, searchParams }) {
                   key={item.id}
                   badge={getListingBadgeKey(item)}
                   title={item.title}
-                  price={`$${Number(item.price).toFixed(2)}`}
+                  price={formatListingPrice(item.price, language)}
                   meta={item.location ?? ""}
                   imageUrls={(item.listing_images ?? []).map((image) => image.image_url)}
                   href={`/listings/${item.slug}`}

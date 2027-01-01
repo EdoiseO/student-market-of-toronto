@@ -23,6 +23,7 @@ import {
   getListingBadgeKey,
   getTranslatedListingBadge,
 } from "@/lib/listing-badges";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import { getTranslatedConditionLabel } from "@/lib/search-listings";
 import { getPreferredMapProvider } from "@/lib/map-links";
 import { translations } from "@/lib/translations";
@@ -34,14 +35,6 @@ function formatDate(dateString, language) {
     day: "numeric",
     year: "numeric",
   }).format(new Date(dateString));
-}
-
-function formatPrice(price, language) {
-  return new Intl.NumberFormat(language === "fr" ? "fr-CA" : "en-CA", {
-    style: "currency",
-    currency: "CAD",
-    maximumFractionDigits: 0,
-  }).format(Number(price ?? 0));
 }
 
 export default async function ListingDetailPage({ params }) {
@@ -160,7 +153,7 @@ export default async function ListingDetailPage({ params }) {
   const similarListings = similarRows.map((item) => ({
     slug: item.slug,
     title: item.title,
-    price: formatPrice(item.price, language),
+    price: formatListingPrice(item.price, language),
     meta:
       schoolBySellerId.get(item.seller_id) || item.location || t.torontoMeetup,
     badge: getListingBadgeKey(item),
@@ -211,7 +204,7 @@ export default async function ListingDetailPage({ params }) {
                           {listing.title}
                         </h1>
                         <p className="text-2xl font-bold text-zinc-900 dark:text-foreground md:text-3xl">
-                          {formatPrice(listing.price, language)}
+                          {formatListingPrice(listing.price, language)}
                         </p>
                       </div>
                     </div>

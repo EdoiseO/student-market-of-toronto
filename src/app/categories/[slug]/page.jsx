@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CardImage } from "@/components/card-image";
 import { ListingGrid } from "@/components/listing-grid";
 import { getListingBadgeKey } from "@/lib/listing-badges";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import { translations } from "@/lib/translations";
 import { createClient } from "@/utils/supabase/server";
 import {
@@ -70,7 +71,7 @@ function getAllListingsPreview(listings, limit, usedIds) {
   return previewItems;
 }
 
-function CategoryListingGrid({ items }) {
+function CategoryListingGrid({ items, language }) {
   return (
     <ListingGrid>
       {items.map((item) => (
@@ -78,7 +79,7 @@ function CategoryListingGrid({ items }) {
           key={item.id}
           badge={getListingBadgeKey(item)}
           title={item.title}
-          price={`$${Number(item.price).toFixed(2)}`}
+          price={formatListingPrice(item.price, language)}
           meta={item.location ?? ""}
           imageUrls={(item.listing_images ?? []).map((image) => image.image_url)}
           href={`/listings/${item.slug}`}
@@ -90,7 +91,7 @@ function CategoryListingGrid({ items }) {
   );
 }
 
-function CategorySection({ title, description, items, href }) {
+function CategorySection({ title, description, items, href, language }) {
   if (items.length === 0) {
     return null;
   }
@@ -113,7 +114,7 @@ function CategorySection({ title, description, items, href }) {
           <p className="mt-1 text-sm text-zinc-500 dark:text-muted-foreground">{description}</p>
         </div>
       </div>
-      <CategoryListingGrid items={items} />
+      <CategoryListingGrid items={items} language={language} />
     </section>
   );
 }
@@ -252,6 +253,7 @@ export default async function CategoryPage({ params }) {
         {hasListings ? (
           <>
             <CategorySection
+              language={language}
               title={t.promoted}
               description={
                 language === "fr"
@@ -262,6 +264,7 @@ export default async function CategoryPage({ params }) {
             />
 
             <CategorySection
+              language={language}
               title={t.trending}
               description={
                 language === "fr"
@@ -272,6 +275,7 @@ export default async function CategoryPage({ params }) {
             />
 
             <CategorySection
+              language={language}
               title={t.recentlyAdded}
               description={
                 language === "fr"
@@ -282,6 +286,7 @@ export default async function CategoryPage({ params }) {
             />
 
             <CategorySection
+              language={language}
               title={t.allListingsTitle}
               description={
                 language === "fr"

@@ -64,10 +64,6 @@ export function getTranslatedSortLabel(sortBy, t) {
   }
 }
 
-export function formatPrice(price) {
-  return `$${Number(price ?? 0).toFixed(2)}`;
-}
-
 export function buildPostgrestIlikePattern(value) {
   const escapedValue = String(value ?? "")
     .replace(/\\/g, "\\\\")

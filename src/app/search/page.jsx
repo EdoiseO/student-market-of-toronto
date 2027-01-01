@@ -22,10 +22,10 @@ import {
   parseCatalogPage,
 } from "@/lib/catalog-pagination.mjs";
 import { getListingBadgeKey } from "@/lib/listing-badges";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 import {
   buildSearchHref,
   conditionOptions,
-  formatPrice,
   getTranslatedConditionLabel,
   getTranslatedSortLabel,
   getTranslatedTagLabel,
@@ -264,7 +264,7 @@ export default async function SearchPage({ searchParams }) {
                         key={item.id}
                         badge={getListingBadgeKey(item)}
                         title={item.title}
-                        price={formatPrice(item.price)}
+                        price={formatListingPrice(item.price, language)}
                         meta={item.location || getTranslatedCategoryValue(item.category, t, language)}
                         imageUrls={(item.listing_images ?? []).map((image) => image.image_url)}
                         imageAlt={item.title}

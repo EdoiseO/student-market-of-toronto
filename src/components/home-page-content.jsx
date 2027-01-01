@@ -6,6 +6,7 @@ import { CardImage } from "@/components/card-image";
 import { ListingGrid } from "@/components/listing-grid";
 import { useLanguage } from "@/context/LanguageContext";
 import { getTranslatedCategoryTitle } from "@/lib/categories";
+import { formatListingPrice } from "@/lib/listing-price.mjs";
 
 export default function HomePageContent({ listingSections }) {
   const { t, language } = useLanguage();
@@ -52,7 +53,7 @@ export default function HomePageContent({ listingSections }) {
                     key={item.id}
                     badge={item.badge}
                     title={item.title}
-                    price={`$${Number(item.price).toFixed(2)}`}
+                    price={formatListingPrice(item.price, language)}
                     meta={item.location ?? ""}
                     imageUrls={(item.listing_images ?? []).map((image) => image.image_url)}
                     imageAlt={item.title}

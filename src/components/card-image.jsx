@@ -24,7 +24,7 @@ const DEFAULT_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 4rem), (max-width: 
 export function CardImage({
   badge,
   title = "Campus essentials bundle",
-  price = "$40",
+  price = "$40.00",
   meta = "St. George Campus",
   imageUrl,
   imageUrls,
