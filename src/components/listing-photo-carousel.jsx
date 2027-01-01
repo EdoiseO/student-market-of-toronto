@@ -18,12 +18,15 @@ import { cn } from "@/lib/utils";
 export function ListingPhotoCarousel({ photos, title }) {
   const [isViewerOpen, setIsViewerOpen] = React.useState(false);
   const [activePhotoIndex, setActivePhotoIndex] = React.useState(0);
-  const [desktopCarouselApi, setDesktopCarouselApi] = React.useState();
+  const [carouselApi, setCarouselApi] = React.useState();
+  const activeButtonRef = React.useRef(null);
+  const thumbnailsRef = React.useRef(null);
   const activePhoto = photos[activePhotoIndex];
   const hasMultiplePhotos = photos.length > 1;
-  const desktopCarouselOptions = React.useMemo(
+  const carouselOptions = React.useMemo(
     () => ({
       loop: hasMultiplePhotos,
+      watchDrag: hasMultiplePhotos,
       duration: 20,
       breakpoints: {
         "(prefers-reduced-motion: reduce)": { duration: 0 },
@@ -32,52 +35,40 @@ export function ListingPhotoCarousel({ photos, title }) {
     [hasMultiplePhotos],
   );
 
-  function openPhoto(index) {
-    setActivePhotoIndex(index);
-    desktopCarouselApi?.scrollTo(index, true);
-    setIsViewerOpen(true);
-  }
-
   function showPreviousPhoto() {
-    setActivePhotoIndex((currentIndex) => {
-      const previousIndex = currentIndex === 0 ? photos.length - 1 : currentIndex - 1;
-      return previousIndex;
-    });
+    carouselApi?.scrollPrev(true);
   }
 
   function showNextPhoto() {
-    setActivePhotoIndex((currentIndex) => {
-      const nextIndex = currentIndex === photos.length - 1 ? 0 : currentIndex + 1;
-      return nextIndex;
-    });
-  }
-
-  function handleViewerOpenChange(open) {
-    setIsViewerOpen(open);
-
-    if (!open) {
-      desktopCarouselApi?.scrollTo(activePhotoIndex, true);
-    }
+    carouselApi?.scrollNext(true);
   }
 
   React.useEffect(() => {
-    if (!desktopCarouselApi) {
+    if (!carouselApi) {
       return undefined;
     }
 
     const updateActivePhoto = () => {
-      setActivePhotoIndex(desktopCarouselApi.selectedScrollSnap());
+      const index = carouselApi.selectedScrollSnap();
+      setActivePhotoIndex(index);
+
+      // Scroll only the thumbnail strip, without moving the listing page.
+      const strip = thumbnailsRef.current;
+      const thumbnail = strip?.children[index];
+      if (thumbnail) {
+        strip.scrollLeft = thumbnail.offsetLeft - (strip.clientWidth - thumbnail.offsetWidth) / 2;
+      }
     };
 
     updateActivePhoto();
-    desktopCarouselApi.on("select", updateActivePhoto);
-    desktopCarouselApi.on("reInit", updateActivePhoto);
+    carouselApi.on("select", updateActivePhoto);
+    carouselApi.on("reInit", updateActivePhoto);
 
     return () => {
-      desktopCarouselApi.off("select", updateActivePhoto);
-      desktopCarouselApi.off("reInit", updateActivePhoto);
+      carouselApi.off("select", updateActivePhoto);
+      carouselApi.off("reInit", updateActivePhoto);
     };
-  }, [desktopCarouselApi]);
+  }, [carouselApi]);
 
   function handleViewerKeyDown(event) {
     if (!hasMultiplePhotos) {
@@ -96,88 +87,36 @@ export function ListingPhotoCarousel({ photos, title }) {
   }
 
   return (
-    <DialogPrimitive.Root open={isViewerOpen} onOpenChange={handleViewerOpenChange}>
-      <div
-        role="region"
-        aria-label={`${title} photos`}
-        className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-1 md:gap-4 md:overflow-visible md:pb-0 xl:hidden"
-      >
-        {photos.map((photo, index) => (
-          <div
-            key={`${photo.label}-${index}`}
-            className={cn(
-              "relative h-[216px] max-h-[240px] shrink-0 snap-start overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-zinc-950 min-[430px]:h-[232px]",
-              photos.length === 1 ? "w-full" : "w-[85vw]",
-              "md:h-[280px] md:w-full md:max-h-none",
-            )}
-          >
-            {photo.imageUrl ? (
-              <button
-                type="button"
-                aria-label={`View ${title} photo ${index + 1} full size`}
-                className="relative block h-full w-full cursor-zoom-in outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/70"
-                onClick={() => openPhoto(index)}
-              >
-                <Image
-                  src={photo.imageUrl}
-                  alt={`${title} photo ${index + 1}`}
-                  fill
-                  sizes={
-                    photos.length === 1
-                      ? "(max-width: 767px) calc(100vw - 4rem), (max-width: 1279px) 50vw, 30vw"
-                      : "(max-width: 767px) 85vw, (max-width: 1279px) 50vw, 30vw"
-                  }
-                  priority={index === 0}
-                  placeholder="blur"
-                  blurDataURL={REMOTE_IMAGE_BLUR_DATA_URL}
-                  className="object-contain"
-                />
-                <span className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-black/65 text-white shadow-sm backdrop-blur-sm md:right-5 md:top-5">
-                  <Maximize2 className="size-5" aria-hidden="true" />
-                </span>
-              </button>
-            ) : (
-              <span className="flex h-full w-full items-center justify-center text-7xl font-semibold text-zinc-500 dark:text-muted-foreground md:text-8xl">
-                {index + 1}
-              </span>
-            )}
-            <div className="pointer-events-none absolute left-3 top-3 z-10 md:left-5 md:top-5">
-              <Badge variant="secondary" className="bg-white/90 text-zinc-950 dark:bg-background/90 dark:text-foreground">
-                {photo.label}
-              </Badge>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="hidden space-y-3 xl:block">
+    <DialogPrimitive.Root open={isViewerOpen} onOpenChange={setIsViewerOpen}>
+      <div className="min-w-0 space-y-2" role="region" aria-label={`${title} photos`}>
         <Carousel
           className="w-full"
-          setApi={setDesktopCarouselApi}
-          opts={desktopCarouselOptions}
+          setApi={setCarouselApi}
+          opts={carouselOptions}
         >
-          <CarouselContent>
+          <CarouselContent className="[touch-action:pan-y_pinch-zoom]">
             {photos.map((photo, index) => (
-              <CarouselItem key={`${photo.label}-desktop-${index}`}>
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-zinc-950">
+              <CarouselItem key={`${photo.label}-${index}`} inert={activePhotoIndex !== index}>
+                <div className="relative h-[216px] overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-zinc-950 min-[430px]:h-[232px] md:h-[280px] xl:aspect-[16/9] xl:h-auto xl:rounded-[2rem]">
                   {photo.imageUrl ? (
                     <button
+                      ref={activePhotoIndex === index ? activeButtonRef : null}
                       type="button"
                       aria-label={`View ${title} photo ${index + 1} full size`}
                       className="relative block h-full w-full cursor-zoom-in outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-primary/70"
-                      onClick={() => openPhoto(index)}
+                      onClick={() => setIsViewerOpen(true)}
                     >
                       <Image
                         src={photo.imageUrl}
                         alt={`${title} photo ${index + 1}`}
                         fill
-                        sizes="(min-width: 1280px) min(58vw, 820px), 100vw"
-                        priority={index === 0}
+                        sizes="(min-width: 1280px) min(58vw, 820px), (min-width: 768px) calc(100vw - 8rem), calc(100vw - 3.5rem)"
+                        preload={index === 0}
                         placeholder="blur"
                         blurDataURL={REMOTE_IMAGE_BLUR_DATA_URL}
                         className="object-contain"
                       />
-                      <span className="absolute right-5 top-5 z-10 flex size-11 items-center justify-center rounded-full bg-black/65 text-white shadow-sm backdrop-blur-sm">
+                      <span className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-black/65 text-white shadow-sm backdrop-blur-sm md:right-5 md:top-5">
                         <Maximize2 className="size-5" aria-hidden="true" />
                       </span>
                     </button>
@@ -186,9 +125,10 @@ export function ListingPhotoCarousel({ photos, title }) {
                       {index + 1}
                     </span>
                   )}
-                  <div className="pointer-events-none absolute left-5 top-5 z-10">
+                  <div className="pointer-events-none absolute left-3 top-3 z-10 md:left-5 md:top-5">
                     <Badge variant="secondary" className="bg-white/90 text-zinc-950 dark:bg-background/90 dark:text-foreground">
                       {photo.label}
+                      {hasMultiplePhotos ? ` / ${photos.length}` : ""}
                     </Badge>
                   </div>
                 </div>
@@ -202,9 +142,9 @@ export function ListingPhotoCarousel({ photos, title }) {
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="absolute bottom-0 left-4 top-0 z-20 my-auto rounded-full bg-white/90 text-zinc-900 shadow-sm hover:bg-white dark:bg-background/90 dark:text-foreground dark:hover:bg-background"
+                className="absolute inset-y-0 left-2 z-20 my-auto size-[44px] rounded-full bg-white/90 text-zinc-900 shadow-sm hover:bg-white md:left-4 dark:border-white/20 dark:bg-background/90 dark:text-foreground dark:hover:bg-background"
                 aria-label="Show previous photo"
-                onClick={() => desktopCarouselApi?.scrollPrev(true)}
+                onClick={showPreviousPhoto}
               >
                 <ChevronLeft className="size-5" />
               </Button>
@@ -212,9 +152,9 @@ export function ListingPhotoCarousel({ photos, title }) {
                 type="button"
                 variant="secondary"
                 size="icon"
-                className="absolute bottom-0 right-4 top-0 z-20 my-auto rounded-full bg-white/90 text-zinc-900 shadow-sm hover:bg-white dark:bg-background/90 dark:text-foreground dark:hover:bg-background"
+                className="absolute inset-y-0 right-2 z-20 my-auto size-[44px] rounded-full bg-white/90 text-zinc-900 shadow-sm hover:bg-white md:right-4 dark:border-white/20 dark:bg-background/90 dark:text-foreground dark:hover:bg-background"
                 aria-label="Show next photo"
-                onClick={() => desktopCarouselApi?.scrollNext(true)}
+                onClick={showNextPhoto}
               >
                 <ChevronRight className="size-5" />
               </Button>
@@ -223,18 +163,23 @@ export function ListingPhotoCarousel({ photos, title }) {
         </Carousel>
 
         {hasMultiplePhotos ? (
-          <div className="flex items-center justify-center gap-2.5" aria-label={`${title} photo previews`}>
+          <div
+            ref={thumbnailsRef}
+            role="group"
+            aria-label={`${title} photo previews`}
+            className="relative mx-auto flex w-fit max-w-full gap-2 overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] md:gap-2.5 [&::-webkit-scrollbar]:hidden"
+          >
             {photos.map((photo, index) => (
               <button
                 key={`${photo.label}-thumbnail-${index}`}
                 type="button"
                 aria-label={`Show ${title} photo ${index + 1}`}
                 aria-current={activePhotoIndex === index ? "true" : undefined}
-                onClick={() => desktopCarouselApi?.scrollTo(index, true)}
+                onClick={() => carouselApi?.scrollTo(index, true)}
                 className={cn(
-                  "relative h-16 w-20 overflow-hidden rounded-xl border bg-zinc-100 outline-none transition focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted",
+                  "relative h-12 w-14 shrink-0 overflow-hidden rounded-xl border bg-zinc-100 outline-none transition focus-visible:ring-2 focus-visible:ring-foreground md:h-16 md:w-20 dark:bg-muted",
                   activePhotoIndex === index
-                    ? "border-zinc-900 ring-2 ring-zinc-900/10 dark:border-ring dark:ring-ring/20"
+                    ? "border-foreground ring-2 ring-foreground ring-offset-1 ring-offset-card"
                     : "border-zinc-200 hover:border-zinc-400 dark:border-border dark:hover:border-ring",
                 )}
               >
@@ -268,6 +213,10 @@ export function ListingPhotoCarousel({ photos, title }) {
           aria-describedby={undefined}
           className="fixed inset-0 z-[101] flex h-[100dvh] w-screen flex-col overflow-hidden bg-black text-white outline-none"
           onKeyDown={handleViewerKeyDown}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            activeButtonRef.current?.focus({ preventScroll: true });
+          }}
         >
           <DialogPrimitive.Title className="sr-only">
             {title} full image
@@ -276,7 +225,7 @@ export function ListingPhotoCarousel({ photos, title }) {
           <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-5">
             <p className="truncate text-sm font-medium text-white/90">
               {title}
-              {hasMultiplePhotos ? ` · ${activePhotoIndex + 1} of ${photos.length}` : ""}
+              {hasMultiplePhotos ? ` · ${activePhotoIndex + 1} / ${photos.length}` : ""}
             </p>
             <DialogPrimitive.Close asChild>
               <Button
@@ -299,7 +248,7 @@ export function ListingPhotoCarousel({ photos, title }) {
                 alt={`${title} photo ${activePhotoIndex + 1}, full image`}
                 fill
                 sizes="100vw"
-                priority
+                loading="eager"
                 placeholder="blur"
                 blurDataURL={REMOTE_IMAGE_BLUR_DATA_URL}
                 className="object-contain p-2 sm:p-5"
