@@ -100,8 +100,7 @@ export function CardImage({
     <Link
       href={href}
       className={cn(
-        // Keep the shadow and focus outline outside the paint-contained content.
-        "group @container block h-full min-w-0 rounded-xl shadow-sm [-webkit-tap-highlight-color:transparent]",
+        "group @container block h-full min-w-0 rounded-xl [-webkit-tap-highlight-color:transparent]",
         "transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:opacity-90",
       )}
       onPointerEnter={(event) => {
@@ -113,7 +112,8 @@ export function CardImage({
       aria-label={`${actionLabel ?? t.viewListing}: ${title}`}
     >
       <Card className={cn(
-        "h-full w-full gap-0 border border-zinc-200/80 bg-white py-0 ring-0 dark:border-zinc-600 dark:bg-card [content-visibility:auto]",
+        // Paint the border and shadow on the same box so they round together at browser zoom.
+        "h-full w-full gap-0 border border-zinc-200/80 bg-white py-0 shadow-sm ring-0 dark:border-zinc-600 dark:bg-card [content-visibility:auto]",
         // Reserve the 4:3 photo and the four lines of text while offscreen.
         compact ? "[contain-intrinsic-height:auto_calc((100cqw_-_2px)*0.75_+_7.25rem)]" : "[contain-intrinsic-height:auto_360px]",
       )}>
