@@ -12,7 +12,7 @@ export function ListingRail({ children, loading = false, ...props }) {
         "-mx-2 -mt-2 flex items-start gap-3 px-2 pt-2 pb-3",
         loading
           ? "overflow-hidden"
-          : "snap-x snap-mandatory scroll-px-2 overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          : "snap-x snap-mandatory scroll-px-2 overflow-x-auto overscroll-x-contain scroll-smooth has-focus-visible:snap-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       )}
       {...props}
     >

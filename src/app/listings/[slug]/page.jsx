@@ -256,7 +256,7 @@ export default async function ListingDetailPage({ params }) {
                       listingStatus={listing.status}
                       sellerId={listing.seller_id}
                       currentUserId={user?.id ?? null}
-                      className="min-h-12 min-w-0 flex-1 md:flex-none"
+                      className="h-auto min-h-12 max-w-full min-w-0 flex-1 py-2 text-center whitespace-normal md:flex-none"
                     />
                   </div>
                 </CardContent>

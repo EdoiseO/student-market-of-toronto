@@ -59,18 +59,22 @@ export function CardImage({
     );
   }, [images.length]);
 
-  function startPreview(event) {
-    if (
-      !hasMultipleImages ||
-      event.pointerType === "touch" ||
-      (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+  function startPreview() {
+    if (!hasMultipleImages || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
     }
 
     setIsCycling(true);
     setActiveImageIndex(0);
+  }
+
+  function handleFocus(event) {
+    const link = event.currentTarget;
+    if (!link.matches(":focus-visible")) return;
+
+    // Tab can land on a partially visible item without scrolling the rail.
+    if (rail) link.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    startPreview();
   }
 
   function stopPreview() {
@@ -100,9 +104,11 @@ export function CardImage({
         "group @container block h-full min-w-0 rounded-xl shadow-sm [-webkit-tap-highlight-color:transparent]",
         "transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:opacity-90",
       )}
-      onPointerEnter={startPreview}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") startPreview();
+      }}
       onPointerLeave={stopPreview}
-      onFocus={startPreview}
+      onFocus={handleFocus}
       onBlur={stopPreview}
       aria-label={`${actionLabel ?? t.viewListing}: ${title}`}
     >
