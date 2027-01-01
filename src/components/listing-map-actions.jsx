@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Map, MapPin, Navigation } from "lucide-react";
+import { ChevronRight, Map, Navigation } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,20 +36,17 @@ export function ListingMapActions({ location, preferredProvider, labels }) {
 
   return (
     <Sheet>
-      <div className="flex flex-wrap items-center gap-2.5 border-t border-zinc-200 bg-white p-3 dark:border-border dark:bg-card min-[360px]:flex-nowrap md:gap-3 md:p-4">
-        <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 dark:bg-muted dark:text-foreground min-[360px]:flex">
-          <MapPin className="size-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1">
+      <div className="grid grid-cols-1 items-center gap-2.5 border-t border-zinc-200 bg-white p-3 dark:border-border dark:bg-card @min-[30rem]/map:grid-cols-[minmax(0,1fr)_auto] md:gap-3 md:p-4">
+        <div>
           <p className="text-xs font-medium text-zinc-500 dark:text-muted-foreground">
             {labels.campusAreaLabel}
           </p>
-          <p className="truncate text-sm font-semibold text-zinc-950 dark:text-foreground">
+          <p className="wrap-anywhere text-sm font-semibold text-zinc-950 dark:text-foreground">
             {location}
           </p>
         </div>
         <SheetTrigger asChild>
-          <Button type="button" className="h-11 w-full shrink-0 rounded-xl px-3 min-[360px]:w-auto min-[390px]:px-3.5">
+          <Button type="button" className="h-auto min-h-[44px] rounded-xl px-3.5">
             <Navigation className="size-4" aria-hidden="true" />
             <span>{labels.getDirections}</span>
           </Button>

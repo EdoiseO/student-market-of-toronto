@@ -13,7 +13,16 @@ function normalizeMapQuery(value) {
     return DEFAULT_MAP_QUERY;
   }
 
+  // The display label alone can resolve to downtown Toronto without a campus pin.
+  if (/^OCAD University(?: - Main Campus)?$/i.test(normalizedValue)) {
+    return "OCAD University, 100 McCaul St, Toronto, ON M5T 1W1, Canada";
+  }
+
   return Array.from(normalizedValue).slice(0, MAX_MAP_QUERY_CODE_POINTS).join("");
+}
+
+export function buildMapPreviewUrl(query) {
+  return `https://www.google.com/maps?q=${encodeURIComponent(normalizeMapQuery(query))}&z=15&output=embed`;
 }
 
 export function getPreferredMapProvider(userAgent) {

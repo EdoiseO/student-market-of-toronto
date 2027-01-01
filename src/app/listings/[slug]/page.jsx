@@ -27,7 +27,7 @@ import {
 import { formatListingPrice } from "@/lib/listing-price.mjs";
 import { getListingSellerBio } from "@/lib/listing-seller-bio.mjs";
 import { getTranslatedConditionLabel } from "@/lib/search-listings";
-import { getPreferredMapProvider } from "@/lib/map-links";
+import { buildMapPreviewUrl, getPreferredMapProvider } from "@/lib/map-links";
 import { translations } from "@/lib/translations";
 import { createClient } from "@/utils/supabase/server";
 
@@ -366,22 +366,18 @@ export default async function ListingDetailPage({ params }) {
         </section>
 
         <section className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-card dark:ring-border md:p-8">
-          <div className="mb-3 flex items-center gap-2 md:mb-5 md:gap-3">
-            <MapPin className="size-4 text-zinc-500 dark:text-muted-foreground md:size-5" />
-            <div>
-              <h2 className="text-lg font-bold text-zinc-950 dark:text-foreground md:text-2xl">
-                {t.meetupLocation}
-              </h2>
-              <p className="text-xs leading-5 text-zinc-500 dark:text-muted-foreground md:text-sm md:leading-normal">{t.meetupLocationDesc}</p>
-            </div>
+          <div className="mb-3 md:mb-5">
+            <h2 className="mb-1 flex items-center gap-[7px] text-lg font-bold text-zinc-950 dark:text-foreground md:gap-3 md:text-2xl">
+              <MapPin className="size-5 shrink-0" aria-hidden="true" />
+              {t.meetupLocation}
+            </h2>
+            <p className="text-xs leading-5 text-zinc-500 dark:text-muted-foreground md:text-sm md:leading-normal">{t.meetupLocationDesc}</p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-muted md:rounded-[2rem]">
+          <div className="@container/map overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-muted md:rounded-[2rem]">
             <iframe
               title={`${t.mapPreviewTitle}: ${campusLabel}`}
-              src={`https://www.google.com/maps?q=${encodeURIComponent(
-                campusLabel
-              )}&z=15&output=embed`}
+              src={buildMapPreviewUrl(campusLabel)}
               className="h-[168px] w-full border-0 min-[430px]:h-[184px] md:h-[288px]"
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
