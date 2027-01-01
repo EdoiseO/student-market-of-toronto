@@ -54,8 +54,13 @@ export function CardImage({
     );
   }, [images.length]);
 
-  function handlePointerEnter() {
-    if (!hasMultipleImages) {
+  function startPreview(event) {
+    if (
+      !hasMultipleImages ||
+      event.pointerType === "touch" ||
+      (event.type === "focus" && !event.currentTarget.matches(":focus-visible")) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
       return;
     }
 
@@ -63,7 +68,7 @@ export function CardImage({
     setActiveImageIndex(0);
   }
 
-  function handlePointerLeave() {
+  function stopPreview() {
     setIsCycling(false);
     setActiveImageIndex(0);
   }
@@ -86,7 +91,9 @@ export function CardImage({
     <Link
       href={href}
       className={cn(
-        "group block [-webkit-tap-highlight-color:transparent] [content-visibility:auto] focus-visible:outline-none active:opacity-90",
+        // Paint on the link itself. Its content visibility clips descendant shadows and lifts.
+        "group block min-w-0 rounded-xl shadow-sm ring-1 ring-zinc-200/80 dark:ring-border [content-visibility:auto] [-webkit-tap-highlight-color:transparent]",
+        "transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:opacity-90",
         rail ? "h-auto" : "h-full",
         compact
           ? rail
@@ -94,14 +101,14 @@ export function CardImage({
             : "[contain-intrinsic-size:auto_276px]"
           : "[contain-intrinsic-size:auto_360px]",
       )}
-      onMouseEnter={handlePointerEnter}
-      onMouseLeave={handlePointerLeave}
-      onFocus={handlePointerEnter}
-      onBlur={handlePointerLeave}
+      onPointerEnter={startPreview}
+      onPointerLeave={stopPreview}
+      onFocus={startPreview}
+      onBlur={stopPreview}
       aria-label={`${actionLabel ?? t.viewListing}: ${title}`}
     >
       <Card className={cn(
-        "flex w-full max-w-none flex-col gap-0 overflow-hidden border-zinc-200 bg-white pt-0 shadow-sm ring-1 ring-zinc-200/80 transition-transform group-hover:-translate-y-0.5 group-focus-visible:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-zinc-900/15 dark:border-border dark:bg-card dark:ring-border dark:group-focus-visible:ring-white/15",
+        "w-full gap-0 bg-white pt-0 ring-0 dark:bg-card",
         rail ? "h-auto" : "h-full",
       )}>
         <div
@@ -125,7 +132,7 @@ export function CardImage({
               fetchPriority={prioritizeImage && activeImageIndex === 0 ? "high" : "auto"}
               placeholder="blur"
               blurDataURL={REMOTE_IMAGE_BLUR_DATA_URL}
-              className="object-cover animate-in fade-in duration-500 ease-out"
+              className="object-cover motion-safe:animate-in fade-in duration-500 ease-out"
             />
           ) : (
             <div

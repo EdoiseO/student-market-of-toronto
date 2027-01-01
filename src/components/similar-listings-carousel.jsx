@@ -107,7 +107,7 @@ export function SimilarListingsCarousel({ items }) {
           ref={scrollerRef}
           role="list"
           aria-labelledby="similar-listings-title"
-          className="-mx-1 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-1 pb-3 scroll-smooth overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-2 -mt-2 flex snap-x snap-mandatory scroll-px-2 items-start gap-3 overflow-x-auto overscroll-x-contain px-2 pt-2 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((item) => (
             <div
