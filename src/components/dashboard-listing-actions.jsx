@@ -1,9 +1,10 @@
 "use client"
 
+import { Drawer } from "@base-ui/react/drawer"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
-import { EllipsisIcon } from "lucide-react"
+import { CircleCheckIcon, EllipsisIcon, LoaderCircleIcon, PencilIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { createClient } from "@/utils/supabase/client"
@@ -17,17 +18,15 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/context/LanguageContext"
 import {
   LISTING_APPROVAL_STATUS_VALUES,
@@ -57,6 +56,7 @@ export function DashboardListingActions({
   id,
   slug,
   title = "",
+  mobile = false,
   status,
   contentRevision = 1,
   submittedForReviewAt = null,
@@ -69,7 +69,8 @@ export function DashboardListingActions({
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
-  const [isActionSheetOpen, setIsActionSheetOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const triggerRef = useRef(null)
   const pendingStatusOperationRef = useRef(null)
   const pendingRetirementOperationRef = useRef(null)
   const isPendingReview = isPendingListingApproval({
@@ -84,7 +85,7 @@ export function DashboardListingActions({
   const canReopenListing = status === "sold"
 
   async function handleUpdateStatus(action) {
-    setIsActionSheetOpen(false)
+    setIsMenuOpen(false)
     setIsUpdatingStatus(true)
 
     const {
@@ -256,123 +257,124 @@ export function DashboardListingActions({
     router.refresh()
   }
 
+  const statusAction = canSubmitForReview
+    ? { action: OWNED_LISTING_STATUS_ACTIONS.submitForReview, label: status === LISTING_APPROVAL_STATUS_VALUES.rejected ? t.resubmitForReview : t.submitForReview }
+    : canMarkAsSold
+      ? { action: OWNED_LISTING_STATUS_ACTIONS.markSold, label: t.markAsSold }
+      : canReopenListing
+        ? { action: OWNED_LISTING_STATUS_ACTIONS.reopenForReview, label: t.reopenListing }
+        : null
+
+  const StatusIcon = canMarkAsSold ? CircleCheckIcon : SendIcon
+  const Menu = mobile ? Drawer.Root : DropdownMenu
+  const trigger = (
+    <Button
+      ref={triggerRef}
+      type="button"
+      variant="outline"
+      size="icon"
+      className="size-[44px] shrink-0 rounded-full bg-white dark:bg-background"
+      aria-label={`${isUpdatingStatus ? t.saving : t.actions} — ${title}`}
+      disabled={isUpdatingStatus || isDeleting}
+    >
+      {isUpdatingStatus ? <LoaderCircleIcon className="animate-spin" /> : <EllipsisIcon className="size-5" />}
+    </Button>
+  )
+
+  function confirmDeletion() {
+    setIsMenuOpen(false)
+    setIsDeleteDialogOpen(true)
+  }
+
+  function closeMenu(event) {
+    if (isDeleteDialogOpen) event.preventDefault()
+  }
+
   return (
     <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-      <div className="md:hidden">
-        <Sheet open={isActionSheetOpen} onOpenChange={setIsActionSheetOpen}>
-          <SheetTrigger asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-11 rounded-full bg-white dark:bg-background"
-              aria-label={t.actions}
+      <Menu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+        {mobile ? (
+          <>
+            <Drawer.Trigger render={trigger} />
+            <Drawer.Portal>
+              <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/20 opacity-[calc(1-var(--drawer-swipe-progress,0))] backdrop-blur-xs transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 data-[swiping]:transition-none motion-reduce:transition-none" />
+              <Drawer.Viewport className="fixed inset-0 z-50 flex items-end">
+                <Drawer.Popup
+                  data-slot="listing-actions-drawer"
+                  finalFocus={isDeleteDialogOpen ? false : triggerRef}
+                  className="flex max-h-[85dvh] w-full translate-y-[var(--drawer-swipe-movement-y,0px)] flex-col rounded-t-3xl border-t bg-background px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-foreground outline-none transition-transform duration-200 ease-out data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full data-[swiping]:transition-none motion-reduce:transition-none"
+                >
+                  <div className="flex shrink-0 touch-none justify-center pt-2 pb-1" aria-hidden="true">
+                    <div className="h-1.5 w-12 rounded-full bg-muted-foreground/35" />
+                  </div>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <Drawer.Title className="line-clamp-2 text-base font-semibold wrap-anywhere">{title}</Drawer.Title>
+                    <Drawer.Description className="sr-only">{t.actions}</Drawer.Description>
+                    <Drawer.Close
+                      aria-label={language === "fr" ? "Fermer" : "Close"}
+                      render={<Button variant="ghost" size="icon" className="size-11 rounded-full" />}
+                    >
+                      <XIcon />
+                    </Drawer.Close>
+                  </div>
+                  <Drawer.Content className="flex flex-col gap-3 overflow-y-auto overscroll-contain">
+                    {canEditListing && (
+                      <Button asChild variant="outline" className="justify-start px-4">
+                        <Link href={`/listings/${slug}/edit`}><PencilIcon />{t.editListing}</Link>
+                      </Button>
+                    )}
+                    {statusAction && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-auto min-h-12 justify-start px-4 text-left whitespace-normal"
+                        onClick={() => handleUpdateStatus(statusAction.action)}
+                      >
+                        <StatusIcon />{statusAction.label}
+                      </Button>
+                    )}
+                    <Button type="button" variant="destructive" className="justify-start px-4" onClick={confirmDeletion}>
+                      <Trash2Icon />{t.delete}
+                    </Button>
+                  </Drawer.Content>
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </>
+        ) : (
+          <>
+            <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              sideOffset={6}
+              collisionPadding={12}
+              onCloseAutoFocus={closeMenu}
+              aria-label={`${t.actions} — ${title}`}
+              className="w-max min-w-[158px] max-w-[min(280px,calc(100vw-1.5rem))] rounded-xl p-1.5"
             >
-              <EllipsisIcon className="size-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            className="rounded-t-3xl px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-2"
-          >
-            <div className="mx-auto h-1.5 w-12 rounded-full bg-muted" aria-hidden="true" />
-            <SheetHeader className="px-0 pb-2 pt-3 text-left">
-              <SheetTitle className="text-lg font-semibold">{t.actions}</SheetTitle>
-              <SheetDescription className="line-clamp-1">{title}</SheetDescription>
-            </SheetHeader>
-            <div className="flex flex-col gap-3">
-              {canEditListing ? (
-                <Button asChild variant="outline" className="w-full justify-start px-4">
-                  <Link href={`/listings/${slug}/edit`}>{t.editListing}</Link>
-                </Button>
-              ) : null}
-              {canSubmitForReview ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start px-4"
-                  onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.submitForReview)}
-                  disabled={isUpdatingStatus}
-                >
-                  {isUpdatingStatus
-                    ? t.saving
-                    : status === LISTING_APPROVAL_STATUS_VALUES.rejected
-                      ? t.resubmitForReview
-                      : t.submitForReview}
-                </Button>
-              ) : null}
-              {canMarkAsSold ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start px-4"
-                  onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.markSold)}
-                  disabled={isUpdatingStatus}
-                >
-                  {isUpdatingStatus ? t.saving : t.markAsSold}
-                </Button>
-              ) : null}
-              {canReopenListing ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full justify-start px-4"
-                  onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.reopenForReview)}
-                  disabled={isUpdatingStatus}
-                >
-                  {isUpdatingStatus ? t.saving : t.reopenListing}
-                </Button>
-              ) : null}
-              <Button
-                type="button"
-                variant="destructive"
-                className="w-full justify-start px-4"
-                onClick={() => {
-                  setIsActionSheetOpen(false)
-                  setIsDeleteDialogOpen(true)
-                }}
-              >
-                {t.delete}
-              </Button>
-            </div>
-          </SheetContent>
-        </Sheet>
-      </div>
+              {canEditListing && (
+                <DropdownMenuItem asChild className="min-h-[44px] gap-3 text-[14px]">
+                  <Link href={`/listings/${slug}/edit`}><PencilIcon />{t.editListing}</Link>
+                </DropdownMenuItem>
+              )}
+              {statusAction && (
+                <DropdownMenuItem className="min-h-[44px] gap-3 text-[14px]" onSelect={() => handleUpdateStatus(statusAction.action)}>
+                  <StatusIcon />{statusAction.label}
+                </DropdownMenuItem>
+              )}
+              {(canEditListing || statusAction) && <DropdownMenuSeparator />}
+              <DropdownMenuItem variant="destructive" className="min-h-[44px] gap-3 text-[14px]" onSelect={confirmDeletion}>
+                <Trash2Icon />{t.delete}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </>
+        )}
+      </Menu>
 
-      <div className="hidden flex-wrap items-center justify-end gap-1.5 whitespace-nowrap md:ml-auto md:flex md:flex-nowrap">
-        {canEditListing ? (
-          <Button asChild variant="outline" size="xs" className="h-8 rounded-lg bg-white px-2.5 dark:bg-background">
-            <Link href={`/listings/${slug}/edit`}>{t.editListing}</Link>
-          </Button>
-        ) : null}
-        {canSubmitForReview ? (
-          <Button type="button" variant="outline" size="xs" className="h-8 rounded-lg bg-white px-2.5 dark:bg-background" onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.submitForReview)} disabled={isUpdatingStatus}>
-            {isUpdatingStatus ? t.saving : status === LISTING_APPROVAL_STATUS_VALUES.rejected ? t.resubmitForReview : t.submitForReview}
-          </Button>
-        ) : null}
-        {canMarkAsSold ? (
-          <Button type="button" variant="outline" size="xs" className="h-8 rounded-lg bg-white px-2.5 dark:bg-background" onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.markSold)} disabled={isUpdatingStatus}>
-            {isUpdatingStatus ? t.saving : t.markAsSold}
-          </Button>
-        ) : null}
-        {canReopenListing ? (
-          <Button type="button" variant="outline" size="xs" className="h-8 rounded-lg bg-white px-2.5 dark:bg-background" onClick={() => handleUpdateStatus(OWNED_LISTING_STATUS_ACTIONS.reopenForReview)} disabled={isUpdatingStatus}>
-            {isUpdatingStatus ? t.saving : t.reopenListing}
-          </Button>
-        ) : null}
-        <AlertDialogTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            className="h-8 rounded-lg border-rose-200 bg-rose-50 px-2.5 text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
-          >
-            {t.delete}
-          </Button>
-        </AlertDialogTrigger>
-      </div>
-
-      <AlertDialogContent>
+      <AlertDialogContent onCloseAutoFocus={(event) => {
+        event.preventDefault()
+        triggerRef.current?.focus()
+      }}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t.deleteThisListing}</AlertDialogTitle>
           <AlertDialogDescription>

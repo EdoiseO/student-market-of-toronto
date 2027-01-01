@@ -12,10 +12,9 @@ export function DashboardSearchInput({
   id = "dashboard-search",
 }) {
   const { t, language } = useLanguage();
-  const widthClassName = language === "fr" ? "md:w-[156px] lg:w-[172px]" : "md:w-[180px] lg:w-[200px]";
 
   return (
-    <div className={`relative w-full ${widthClassName}`}>
+    <div className="relative min-w-0 flex-1">
       <Label htmlFor={id} className="sr-only">
         {t.dashboardSearchLabel}
       </Label>
@@ -29,8 +28,8 @@ export function DashboardSearchInput({
             onValueChange("");
           }
         }}
-        placeholder={t.searchYourListingsPlaceholder}
-        className="h-11 rounded-xl bg-white pl-9 pr-12 text-base dark:bg-input/30"
+        placeholder={language === "fr" ? "Rechercher…" : t.searchYourListingsPlaceholder}
+        className="h-[44px] rounded-xl bg-white pl-9 pr-12 text-base placeholder-shown:pr-3 md:text-sm dark:bg-input/30"
       />
       <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500 dark:text-muted-foreground" />
       {value.length > 0 ? (

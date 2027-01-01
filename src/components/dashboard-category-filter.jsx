@@ -21,7 +21,7 @@ export function DashboardCategoryFilter({
   const { t, language } = useLanguage();
 
   return (
-    <div className={cn("w-full md:w-[160px] lg:w-[170px]", className)}>
+    <div className={cn("w-full min-w-0", className)}>
       <Label htmlFor={id} className={showLabel ? "mb-1.5 block text-xs" : "sr-only"}>
         {label ?? t.filterDashboardByCategory}
       </Label>
@@ -29,7 +29,7 @@ export function DashboardCategoryFilter({
         id={id}
         value={value ?? ""}
         onChange={(event) => onValueChange(event.target.value)}
-        className="w-full"
+        className="w-full [&_select]:h-[44px] md:[&_select]:text-[14px]"
         size="sm"
       >
         <NativeSelectOption value="">{t.allCategories}</NativeSelectOption>

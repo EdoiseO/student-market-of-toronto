@@ -28,8 +28,9 @@ function DesktopListingRowSkeleton() {
       </div>
       <Skeleton className="h-6 w-20 rounded-full" />
       <Skeleton className="h-4 w-16" />
-      <Skeleton className="h-4 w-20" />
-      <Skeleton className="h-9 w-24 rounded-lg" />
+      <Skeleton className="hidden h-4 w-20 @min-[54rem]/dashboard:block" />
+      <Skeleton className="hidden h-4 w-28 @min-[54rem]/dashboard:block" />
+      <Skeleton className="size-[44px] rounded-full" />
     </div>
   );
 }
@@ -42,51 +43,42 @@ export function DashboardSkeleton() {
         <Skeleton className="mt-3 h-4 w-full max-w-2xl" />
         <Skeleton className="mt-2 h-4 w-4/5 max-w-xl" />
 
-        <div className="mt-3 grid grid-cols-2 gap-2 md:hidden">
+        <div className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3 md:hidden">
+          <Skeleton className="h-11 rounded-xl" />
           <Skeleton className="h-11 rounded-xl" />
           <Skeleton className="h-11 rounded-xl" />
         </div>
       </div>
 
-      <div className="space-y-5 p-4 pt-3 md:p-8 md:pt-3">
-        <div className="space-y-3 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-3 md:space-y-0">
-          <div className="-mx-1 flex gap-2 overflow-hidden px-1 pb-1 md:hidden">
-            {Array.from({ length: 4 }, (_, index) => (
-              <Skeleton key={index} className="h-11 w-24 shrink-0 rounded-full" />
-            ))}
-          </div>
-
-          <div className="hidden flex-wrap gap-2 md:flex">
+      <div className="@container/dashboard space-y-5 p-4 pt-1.5 lg:px-8 lg:pb-8">
+        <div className="space-y-3.5">
+          <div className="flex flex-wrap gap-x-3 border-b border-border">
             {Array.from({ length: 7 }, (_, index) => (
-              <Skeleton key={index} className="h-9 w-20 rounded-xl" />
+              <Skeleton key={index} className="my-3 h-5 w-16" />
             ))}
           </div>
-
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex flex-wrap items-center gap-2">
+            <Skeleton className="hidden h-11 w-40 @min-[34rem]/dashboard:block" />
             <Skeleton className="h-11 min-w-0 flex-1 rounded-xl" />
-            <Skeleton className="h-11 w-28 shrink-0 rounded-xl" />
-          </div>
-
-          <div className="hidden items-center justify-end gap-2 md:flex">
-            <Skeleton className="h-11 w-[170px] rounded-xl" />
-            <Skeleton className="h-11 w-[200px] rounded-xl" />
-            <Skeleton className="h-9 w-24 rounded-lg" />
+            <Skeleton className="size-11 rounded-xl @min-[34rem]/dashboard:hidden" />
+            <Skeleton className="hidden h-11 w-full rounded-lg md:block @min-[26rem]/dashboard:w-24" />
           </div>
         </div>
 
-        <div className="space-y-2.5 md:hidden">
+        <div className="space-y-2.5 @min-[34rem]/dashboard:hidden">
           {Array.from({ length: 3 }, (_, index) => (
             <MobileListingCardSkeleton key={index} />
           ))}
         </div>
 
-        <div className="hidden overflow-hidden rounded-[1.75rem] border border-border md:block">
+        <div className="hidden overflow-hidden rounded-[1.125rem] border border-border @min-[34rem]/dashboard:block">
           <div className="flex items-center gap-4 border-b border-border bg-muted/40 px-5 py-3.5">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="ml-auto h-4 w-16" />
             <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-4 w-24" />
+            <Skeleton className="hidden h-4 w-20 @min-[54rem]/dashboard:block" />
+            <Skeleton className="hidden h-4 w-28 @min-[54rem]/dashboard:block" />
+            <Skeleton className="h-4 w-14" />
           </div>
           {Array.from({ length: 5 }, (_, index) => (
             <DesktopListingRowSkeleton key={index} />

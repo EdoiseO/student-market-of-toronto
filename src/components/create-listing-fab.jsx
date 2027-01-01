@@ -12,6 +12,7 @@ export function CreateListingFab({ user }) {
   const shouldShow =
     Boolean(user) &&
     pathname !== "/login" &&
+    pathname !== "/dashboard" &&
     pathname !== "/register" &&
     pathname !== "/listings/create" &&
     !pathname.startsWith("/messages") &&

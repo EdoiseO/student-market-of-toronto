@@ -183,4 +183,8 @@
   body {
     @apply font-sans;
   }
+  /* Anchor the Base UI drawer overlay on scrolled iOS Safari pages. */
+  body:has([data-slot="listing-actions-drawer"]) {
+    position: relative;
+  }
 }

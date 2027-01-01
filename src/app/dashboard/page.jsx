@@ -215,8 +215,8 @@ export default async function DashboardPage({ searchParams }) {
   return (
     <main className="min-h-screen bg-zinc-100 p-5 dark:bg-background md:p-6 lg:p-7">
       <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-6">
-        <Card className="rounded-[2rem] border-zinc-200 bg-white py-0 shadow-sm dark:bg-card dark:ring-border">
-          <CardHeader className="border-b border-zinc-200 px-6 py-5 dark:border-border lg:px-7">
+        <Card className="gap-0 rounded-[2rem] border-zinc-200 bg-white py-0 shadow-sm dark:bg-card dark:ring-border">
+          <CardHeader className="border-b border-zinc-200 px-4 py-5 dark:border-border lg:px-7">
             <CardTitle className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-foreground lg:text-4xl">
               {t.dashboard}
             </CardTitle>
@@ -224,28 +224,28 @@ export default async function DashboardPage({ searchParams }) {
               {t.dashboardDescription}
             </p>
             <nav aria-label={t.account} className="mt-3 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3 md:hidden">
-              <Button asChild variant="outline" className="min-w-0 justify-start rounded-xl bg-white px-3 dark:bg-background">
+              <Button asChild variant="outline" className="h-auto min-w-0 justify-start rounded-xl bg-white px-3 py-2 text-xs whitespace-normal min-[360px]:flex-col min-[360px]:justify-center min-[360px]:px-1 dark:bg-background">
                 <Link href="/dashboard/profile">
                   <UserRoundIcon className="size-4 shrink-0" />
-                  <span className="truncate">{t.profile}</span>
+                  <span className="wrap-anywhere">{t.profile}</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="min-w-0 justify-start rounded-xl bg-white px-3 dark:bg-background">
+              <Button asChild variant="outline" className="h-auto min-w-0 justify-start rounded-xl bg-white px-3 py-2 text-xs whitespace-normal min-[360px]:flex-col min-[360px]:justify-center min-[360px]:px-1 dark:bg-background">
                 <Link href="/dashboard/settings">
                   <Settings2Icon className="size-4 shrink-0" />
-                  <span className="truncate">{t.settings}</span>
+                  <span className="wrap-anywhere">{t.settings}</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="min-w-0 justify-start rounded-xl bg-white px-3 dark:bg-background">
+              <Button asChild variant="outline" className="h-auto min-w-0 justify-start rounded-xl bg-white px-3 py-2 text-xs whitespace-normal min-[360px]:flex-col min-[360px]:justify-center min-[360px]:px-1 dark:bg-background">
                 <Link href="/dashboard/standing">
                   <ShieldAlertIcon className="size-4 shrink-0" />
-                  <span className="truncate">{t.accountStanding}</span>
+                  <span className="wrap-anywhere">{t.accountStanding}</span>
                 </Link>
               </Button>
             </nav>
           </CardHeader>
 
-          <CardContent className="space-y-5 p-4 pt-3 md:p-8 md:pt-3">
+          <CardContent className="@container/dashboard space-y-5 p-4 pt-1.5 lg:px-8 lg:pb-8">
             <DashboardTableClient
               currentTab={currentTab}
               ownedItems={ownedItems}

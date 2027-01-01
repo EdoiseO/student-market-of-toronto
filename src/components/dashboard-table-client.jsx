@@ -13,6 +13,7 @@ import {
 
 import { DashboardCategoryFilter } from "@/components/dashboard-category-filter";
 import { DashboardSearchInput } from "@/components/dashboard-search-input";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useLanguage } from "@/context/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -112,18 +113,14 @@ function getRejectedListingHelpText(item, t) {
   return item.moderationFeedback || t.listingRejectedDescription;
 }
 
-function PendingReviewHelpButton({ item, t, language, compact = false }) {
+function PendingReviewHelpButton({ item, t, language }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button
           type="button"
           aria-label={t.viewContext}
-          className={
-            compact
-              ? "relative inline-flex !size-5 !min-h-5 !min-w-5 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition after:absolute after:-inset-3 after:content-[''] hover:bg-zinc-100 dark:border-border dark:bg-background dark:text-foreground dark:hover:bg-muted"
-              : "inline-flex h-11 w-11 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-100 dark:border-border dark:bg-background dark:text-foreground dark:hover:bg-muted"
-          }
+          className="relative inline-flex !size-5 !min-h-5 !min-w-5 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 transition after:absolute after:-inset-3 after:content-[''] hover:bg-zinc-100 dark:border-border dark:bg-background dark:text-foreground dark:hover:bg-muted"
         >
           <InfoIcon className="size-3.5" />
         </button>
@@ -137,18 +134,14 @@ function PendingReviewHelpButton({ item, t, language, compact = false }) {
   );
 }
 
-function RejectedListingReasonButton({ item, t, compact = false }) {
+function RejectedListingReasonButton({ item, t }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <button
           type="button"
           aria-label={t.viewContext}
-          className={
-            compact
-              ? "relative inline-flex !size-5 !min-h-5 !min-w-5 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 transition after:absolute after:-inset-3 after:content-[''] hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
-              : "inline-flex h-11 w-11 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
-          }
+          className="relative inline-flex !size-5 !min-h-5 !min-w-5 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700 transition after:absolute after:-inset-3 after:content-[''] hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/60"
         >
           <InfoIcon className="size-3.5" />
         </button>
@@ -189,9 +182,7 @@ function DashboardStatusBadge({ item, label, t, language, compact = false }) {
             {getPendingReviewTooltipText(item, t, language)}
           </TooltipContent>
         </Tooltip>
-        <div className="md:hidden">
-          <PendingReviewHelpButton item={item} t={t} language={language} compact={compact} />
-        </div>
+        <PendingReviewHelpButton item={item} t={t} language={language} />
       </div>
     );
   }
@@ -220,7 +211,7 @@ function DashboardStatusBadge({ item, label, t, language, compact = false }) {
             {getRejectedListingHelpText(item, t)}
           </TooltipContent>
         </Tooltip>
-        <RejectedListingReasonButton item={item} t={t} compact={compact} />
+        <RejectedListingReasonButton item={item} t={t} />
       </div>
     );
   }
@@ -238,6 +229,7 @@ function buildDashboardHref(tab) {
 
 export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, favouriteCount = 0 }) {
   const { t, language } = useLanguage();
+  const mobile = useIsMobile();
   const [dashboardSearch, setDashboardSearch] = React.useState("");
   const [selectedCategory, setSelectedCategory] = React.useState("");
   const [sortOrder, setSortOrder] = React.useState("newest");
@@ -388,78 +380,30 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
 
   return (
     <>
-      <div className="space-y-3 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-3 md:space-y-0">
+      <div className="flex flex-col gap-3.5">
         <nav
           aria-label={t.status}
-          className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          className="flex flex-wrap items-center gap-x-1 border-b border-border @min-[19rem]/dashboard:gap-x-2.5 @min-[34rem]/dashboard:justify-between @min-[54rem]/dashboard:justify-start @min-[54rem]/dashboard:gap-x-5"
         >
           {dashboardTabs.map((tab) => {
             const isActive = currentTab === tab.key;
             return (
-              <Button
+              <Link
                 key={tab.key}
-                asChild
-                variant={isActive ? "default" : "outline"}
-                size="sm"
-                className={
-                  isActive
-                    ? "min-h-11 shrink-0 snap-start rounded-full px-3 dark:bg-white dark:text-zinc-950 dark:hover:bg-white/95"
-                    : "min-h-11 shrink-0 snap-start rounded-full bg-white px-3 dark:bg-background"
-                }
+                href={buildDashboardHref(tab.key)}
+                aria-current={isActive ? "page" : undefined}
+                className="inline-flex min-h-[44px] items-center gap-1 border-b-2 border-transparent px-0.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground @min-[19rem]/dashboard:px-1 @min-[19rem]/dashboard:text-[0.825rem]"
               >
-                <Link
-                  href={buildDashboardHref(tab.key)}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`ml-0.5 min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs font-semibold ${
-                      isActive
-                        ? "bg-white/20 text-white dark:bg-zinc-900/10 dark:text-zinc-950"
-                        : "bg-black/10 text-zinc-700 dark:bg-white/10 dark:text-foreground"
-                    }`}
-                  >
-                    {counts[tab.key]}
-                  </span>
-                </Link>
-              </Button>
+                {tab.label}
+                <span className={`min-w-5 rounded-full px-1.5 py-px text-center text-xs font-semibold ${isActive ? "bg-foreground text-background" : "bg-muted"}`}>
+                  {counts[tab.key]}
+                </span>
+              </Link>
             );
           })}
         </nav>
 
-        <div className="hidden flex-wrap gap-2 md:flex">
-          {dashboardTabs.map((tab) => {
-            const isActive = currentTab === tab.key;
-            return (
-              <Button
-                key={tab.key}
-                asChild
-                variant={isActive ? "default" : "outline"}
-                size="sm"
-                className={
-                  isActive
-                    ? "h-9 rounded-xl px-3.5 dark:bg-white dark:text-zinc-950 dark:hover:bg-white/95"
-                    : "h-9 rounded-xl bg-white px-3.5 dark:bg-background"
-                }
-              >
-                <Link href={buildDashboardHref(tab.key)}>
-                  <span>{tab.label}</span>
-                  <span
-                    className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      isActive
-                        ? "bg-white/20 text-white dark:bg-zinc-900/10 dark:text-zinc-950"
-                        : "bg-black/10 text-zinc-700 dark:bg-white/10 dark:text-foreground"
-                    }`}
-                  >
-                    {counts[tab.key]}
-                  </span>
-                </Link>
-              </Button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex flex-wrap items-center gap-2 @min-[34rem]/dashboard:hidden">
           <div className="min-w-0 flex-1">
             <DashboardSearchInput
               id="dashboard-search-mobile"
@@ -470,11 +414,11 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button type="button" variant="outline" className="h-11 rounded-xl px-3">
+              <Button type="button" variant="outline" className="relative size-[44px] rounded-xl px-0">
                 <SlidersHorizontalIcon className="size-4" />
-                <span>{t.filters}</span>
+                <span className="sr-only">{t.filters}</span>
                 {mobileOptionCount > 0 ? (
-                  <span className="flex size-5 items-center justify-center rounded-full bg-zinc-950 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
+                  <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-zinc-950 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950">
                     {mobileOptionCount}
                   </span>
                 ) : null}
@@ -518,7 +462,6 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
                   value={selectedCategory}
                   onValueChange={setSelectedCategory}
                   options={CATEGORY_OPTIONS}
-                  className="md:w-full lg:w-full"
                   label={t.filterByCategoryLabel}
                   showLabel
                 />
@@ -541,11 +484,17 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
               </SheetFooter>
             </SheetContent>
           </Sheet>
+          {showManagementActions && (
+            <Button asChild size="sm" className="hidden h-[44px] w-full md:inline-flex @min-[26rem]/dashboard:w-auto">
+              <Link href="/listings/create">{t.addListing}</Link>
+            </Button>
+          )}
         </div>
 
-        <div className="hidden gap-2 md:flex md:items-center md:justify-end">
+        <div className="hidden items-center gap-2.5 @min-[34rem]/dashboard:flex">
           <DashboardCategoryFilter
             id="dashboard-category-filter-desktop"
+            className={language === "fr" ? "w-[clamp(200px,33%,248px)]" : "w-[clamp(166px,30%,236px)]"}
             value={selectedCategory}
             onValueChange={setSelectedCategory}
             options={CATEGORY_OPTIONS}
@@ -556,14 +505,14 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
             onValueChange={setDashboardSearch}
           />
           {showManagementActions ? (
-            <Button asChild size="sm" className="h-9 rounded-lg px-3">
+            <Button asChild size="sm" className="h-[44px] rounded-lg px-4 font-semibold">
               <Link href="/listings/create">{t.addListing}</Link>
             </Button>
           ) : null}
         </div>
       </div>
 
-      <div className="space-y-2.5 md:hidden">
+      <div className="space-y-2.5 @min-[34rem]/dashboard:hidden">
         {paginatedItems.length > 0 ? (
           paginatedItems.map((item) => (
             <div
@@ -592,10 +541,13 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
                     href={`/listings/${item.slug}`}
                     className="block rounded-md after:absolute after:inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
-                    <p className="truncate text-[0.8125rem] font-semibold leading-4 text-zinc-950 dark:text-foreground">
+                    <p className="text-sm font-semibold leading-snug wrap-anywhere text-zinc-950 dark:text-foreground">
                       {item.title}
                     </p>
                   </Link>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {[getTranslatedCategoryValue(item.category, t, language), item.meta].filter(Boolean).join(" · ")}
+                  </p>
                   <div className="pointer-events-none mt-1 flex min-h-6 min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="shrink-0 text-sm font-bold text-zinc-950 dark:text-foreground">
                       {item.price}
@@ -631,6 +583,7 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
                 {showManagementActions ? (
                   <div className="relative z-10">
                     <DashboardListingActions
+                      mobile={mobile}
                       id={item.id}
                       slug={item.slug}
                       title={item.title}
@@ -653,7 +606,7 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
         ) : null}
 
         {totalPages > 1 ? (
-          <div className="flex items-center justify-between gap-3 rounded-[1.5rem] border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-500 shadow-sm dark:border-border dark:bg-card dark:text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[1.5rem] border border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-500 shadow-sm dark:border-border dark:bg-card dark:text-muted-foreground">
             <Button
               type="button"
               variant="outline"
@@ -679,34 +632,34 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
         ) : null}
       </div>
 
-      <div className="hidden overflow-hidden rounded-[1.75rem] border border-zinc-200 bg-white dark:border-border dark:bg-card md:block">
-        <div className="overflow-x-hidden">
-          <table className="w-full table-fixed text-left">
+      <div className="hidden overflow-hidden rounded-[1.125rem] border border-zinc-200 bg-white dark:border-border dark:bg-card @min-[34rem]/dashboard:block">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left [&_td]:px-2 [&_td]:py-3 [&_td:first-child]:pl-4 [&_th]:px-2 [&_th]:py-3 [&_th]:font-medium [&_th:first-child]:pl-4">
             <thead className="bg-zinc-50 dark:bg-muted/40">
               <tr className="border-b border-zinc-200 text-sm text-zinc-500 dark:border-border dark:text-muted-foreground">
-                <th className="w-[32%] px-5 py-3.5 font-medium">{t.listing}</th>
-                <th className="w-[10%] px-5 py-3.5 text-center font-medium">{t.status}</th>
-                <th className="w-[10%] px-5 py-3.5 text-center font-medium">{t.price}</th>
+                <th scope="col">{t.listing}</th>
+                <th scope="col" className="w-32 text-center">{t.status}</th>
+                <th scope="col" className="w-[5.25rem] text-right">{t.price}</th>
                 {showMessagesColumn ? (
-                  <th className="w-[9%] px-5 py-3.5 text-center font-medium">{t.messages}</th>
+                  <th scope="col" className="hidden w-28 text-center @min-[54rem]/dashboard:table-cell">{t.messages}</th>
                 ) : null}
-                <th className="w-[13%] px-5 py-3.5 text-center font-medium">{t.category}</th>
+                <th scope="col" className="hidden w-40 text-center @min-[54rem]/dashboard:table-cell">{t.category}</th>
                 {showManagementActions ? (
-                  <th className="w-[26%] px-5 py-3.5 text-right font-medium">{t.actions}</th>
+                  <th scope="col" className="w-20 text-center">{t.actions}</th>
                 ) : null}
               </tr>
             </thead>
             <tbody>
               {paginatedItems.map((item) => (
                 <tr key={`${item.dashboardStatus}-${item.id}`} className="border-b border-zinc-200 last:border-b-0 dark:border-border">
-                  <td className="px-5 py-4 align-top">
+                  <td>
                     <Link href={`/listings/${item.slug}`} className="block rounded-xl transition hover:bg-zinc-50 dark:hover:bg-muted/40">
-                      <div className="flex items-center gap-4 py-1">
+                      <div className="flex items-center gap-2.5">
                         <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-border dark:bg-muted">
                           {item.imageUrl ? (
                             <Image
                               src={item.imageUrl}
-                              alt={item.title}
+                              alt=""
                               fill
                               sizes="64px"
                               placeholder="blur"
@@ -717,28 +670,38 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
                             <div className="h-full w-full bg-zinc-100 dark:bg-muted" />
                           )}
                         </div>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-zinc-950 dark:text-foreground">{item.title}</p>
-                          <p className="mt-1 truncate text-sm text-zinc-500 dark:text-muted-foreground">{item.meta}</p>
+                        <div className="w-0 min-w-0 flex-1">
+                          <p className="font-semibold wrap-anywhere text-zinc-950 dark:text-foreground">{item.title}</p>
+                          <p className="mt-0.5 truncate text-[0.8rem] text-muted-foreground">{item.meta}</p>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground @min-[54rem]/dashboard:hidden">
+                            <span>{getTranslatedCategoryValue(item.category, t, language)}</span>
+                            {showMessagesColumn && item.messageCount > 0 && (
+                              <span className="inline-flex items-center gap-1 text-foreground">
+                                <MessageCircleIcon className="size-3.5" aria-hidden="true" />
+                                {item.messageCount}+ <span className="sr-only">{t.messages}</span>
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </Link>
                   </td>
-                  <td className="px-5 py-4 align-middle whitespace-nowrap text-center">
-                    <div className="mx-auto flex max-w-[280px] flex-col items-center text-center">
+                  <td className="text-center whitespace-nowrap">
+                    <div className="flex flex-col items-center px-1.5 text-center">
                       <DashboardStatusBadge item={item} label={getStatusLabel(item)} t={t} language={language} />
                     </div>
                   </td>
-                  <td className="px-5 py-4 align-middle text-center font-medium whitespace-nowrap text-zinc-900 dark:text-foreground">{item.price}</td>
+                  <td className="text-right font-medium whitespace-nowrap tabular-nums text-zinc-900 dark:text-foreground">{item.price}</td>
                   {showMessagesColumn ? (
-                    <td className="px-5 py-4 align-middle text-center whitespace-nowrap text-zinc-700 dark:text-foreground">{item.messageCount > 0 ? `${item.messageCount}+` : "0"}</td>
+                    <td className="hidden text-center whitespace-nowrap text-zinc-700 dark:text-foreground @min-[54rem]/dashboard:table-cell">{item.messageCount > 0 ? `${item.messageCount}+` : "0"}</td>
                   ) : null}
-                  <td className="px-5 py-4 align-middle text-center text-zinc-700 dark:text-foreground">
-                    <span className="block line-clamp-2 text-center">{getTranslatedCategoryValue(item.category, t, language)}</span>
+                  <td className="hidden text-center wrap-anywhere text-zinc-700 dark:text-foreground @min-[54rem]/dashboard:table-cell">
+                    <span className="block">{getTranslatedCategoryValue(item.category, t, language)}</span>
                   </td>
                   {showManagementActions ? (
-                    <td className="px-5 py-4 align-top text-right">
+                    <td className="text-center">
                       <DashboardListingActions
+                        mobile={mobile}
                         id={item.id}
                         slug={item.slug}
                         title={item.title}
@@ -764,9 +727,8 @@ export function DashboardTableClient({ currentTab, ownedItems, favouriteItems, f
         ) : null}
 
         {filteredItems.length > 7 ? (
-          <div className="flex flex-col gap-4 border-t border-zinc-200 px-5 py-4 text-sm text-zinc-500 dark:border-border dark:text-muted-foreground md:flex-row md:items-center md:justify-between">
-            <p>0 {t.ofLabel} {filteredItems.length} {t.selectedRowsLabel}.</p>
-            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+          <div className="border-t border-zinc-200 px-4 py-4 text-sm text-muted-foreground dark:border-border">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-zinc-700 dark:text-foreground">{t.rowsPerPage}</span>
                 <div className="flex items-center gap-2">
