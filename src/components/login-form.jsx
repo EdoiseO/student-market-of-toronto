@@ -72,8 +72,8 @@ export function LoginForm({ className, authError = false, ...props }) {
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle className="text-center">{t.loginToYourAccount}</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-center max-sm:text-xl max-sm:leading-7">{t.loginToYourAccount}</CardTitle>
+          <CardDescription className="max-sm:text-center">
             {t.loginDescription}
           </CardDescription>
         </CardHeader>

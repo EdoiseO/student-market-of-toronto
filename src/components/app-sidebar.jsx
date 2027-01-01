@@ -5,7 +5,7 @@ import { SearchSidebarFilters } from "@/components/search-sidebar-filters";
 import { SignOutButton } from "@/components/sign-out-button";
 import { useLanguage } from "@/context/LanguageContext";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   Collapsible,
   CollapsibleContent,
@@ -19,7 +19,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuAction,
   SidebarMenuButton,
@@ -39,7 +38,6 @@ import {
   StarIcon,
   Settings2Icon,
   ShieldCheckIcon,
-  TerminalIcon,
   UserIcon,
   FileTextIcon,
 } from "lucide-react";
@@ -48,6 +46,10 @@ import { useNotifications } from "@/components/notification-provider";
 
 export function AppSidebar({ user, ...props }) {
   const pathname = usePathname();
+  const tab = useSearchParams().get("tab");
+  const dashboardHref = pathname === "/dashboard"
+    ? `/dashboard?tab=${tab === "draft" || tab === "favourite" ? tab : "all"}`
+    : null;
   const categoriesOpen = pathname?.startsWith("/categories/") ?? false;
   const showLoggedInSections = Boolean(user);
   const showModerationItem = isModerationRole(user?.role);
@@ -130,28 +132,6 @@ export function AppSidebar({ user, ...props }) {
       className="top-(--header-height) h-[calc(100svh-var(--header-height))]!"
       {...props}
     >
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link href="/">
-                <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-                  <TerminalIcon className="size-5" />
-                </div>
-                <div className="grid flex-1 text-left text-base leading-tight">
-                  <span className="truncate font-semibold">
-                    {t.studentMarket}
-                  </span>
-                  <span className="truncate text-sm text-sidebar-foreground/70">
-                    {t.toronto}
-                  </span>
-                </div>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-
       <SidebarContent>
         <SearchSidebarFilters />
         <SidebarGroup>
@@ -226,6 +206,7 @@ export function AppSidebar({ user, ...props }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
+                      isActive={dashboardHref === item.url || pathname === item.url}
                       tooltip={item.title}
                       className="min-h-11 rounded-xl px-3 text-sm"
                     >
@@ -255,6 +236,7 @@ export function AppSidebar({ user, ...props }) {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       asChild
+                      isActive={dashboardHref === item.url || pathname === item.url}
                       tooltip={item.title}
                       className="min-h-11 rounded-xl px-3 text-sm"
                     >
