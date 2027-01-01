@@ -24,6 +24,7 @@ import {
   getTranslatedListingBadge,
 } from "@/lib/listing-badges";
 import { formatListingPrice } from "@/lib/listing-price.mjs";
+import { getListingSellerBio } from "@/lib/listing-seller-bio.mjs";
 import { getTranslatedConditionLabel } from "@/lib/search-listings";
 import { getPreferredMapProvider } from "@/lib/map-links";
 import { translations } from "@/lib/translations";
@@ -135,6 +136,7 @@ export default async function ListingDetailPage({ params }) {
   const sellerName =
     [seller?.first_name, seller?.last_name].filter(Boolean).join(" ").trim() ||
     t.studentSeller;
+  const sellerBio = getListingSellerBio(seller);
 
   const photos = listingImages.length
       ? listingImages.map((image, index) => ({
@@ -330,13 +332,13 @@ export default async function ListingDetailPage({ params }) {
                     </div>
                   </div>
 
-                  {seller?.bio && !seller?.is_public ? (
+                  {sellerBio ? (
                     <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-border dark:bg-muted/40 md:rounded-2xl md:p-4">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-muted-foreground md:text-xs md:tracking-[0.16em]">
                         {t.aboutSeller}
                       </p>
                       <p className="mt-1.5 whitespace-pre-line text-xs leading-5 text-zinc-600 dark:text-muted-foreground md:mt-2 md:text-sm md:leading-7">
-                        {seller.bio}
+                        {sellerBio}
                       </p>
                     </div>
                   ) : null}
