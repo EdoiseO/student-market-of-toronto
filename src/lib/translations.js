@@ -371,6 +371,9 @@ export const translations = {
     you: "You",
     created: "Created",
     updated: "Updated",
+    postedOn: "Posted",
+    updatedOn: "Updated",
+    viewSellerProfile: "View profile",
     messagesPageDescription:
       "Start conversations from listing pages, pick up existing threads, and keep buyer-seller messages tied to the right item.",
     messagesSetupTitle: "Messaging needs database setup",
@@ -1842,6 +1845,9 @@ export const translations = {
     you: "Vous",
     created: "Créé",
     updated: "Mis à jour",
+    postedOn: "Publiée le",
+    updatedOn: "Mise à jour le",
+    viewSellerProfile: "Voir le profil",
     messagesPageDescription:
       "Commencez des conversations depuis les pages d'annonce, reprenez les fils existants et gardez les messages acheteur-vendeur liés au bon article.",
     messagesSetupTitle: "La messagerie a besoin de la configuration de la base de données",

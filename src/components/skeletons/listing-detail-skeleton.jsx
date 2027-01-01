@@ -16,20 +16,24 @@ function ListingPhotoGallerySkeleton() {
 
 function ListingDetailsSkeleton() {
   return (
-    <div className="order-2 rounded-2xl bg-muted/40 p-4 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
-      <div className="space-y-4 md:space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2 md:space-y-3">
-            <Skeleton className="h-5 w-20 rounded-full" />
-            <div className="space-y-2">
-              <Skeleton className="h-7 w-4/5 md:h-10" />
-              <Skeleton className="h-7 w-28 md:h-9" />
+    <div className="order-2 rounded-2xl bg-muted/40 px-3.5 pt-2.5 pb-3.5 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
+      <div className="md:space-y-6">
+        <div className="-mr-1 flex items-center justify-between gap-2 md:mr-0 md:items-start md:gap-4">
+          <div className="min-w-0 flex-1 md:space-y-3">
+            <Skeleton className="hidden h-5 w-20 rounded-full md:block" />
+            <div className="flex items-center justify-between gap-3 md:block md:space-y-2">
+              <Skeleton className="h-5 w-1/2 md:h-10 md:w-4/5" />
+              <Skeleton className="h-5 w-1/3 md:h-9 md:w-28" />
             </div>
           </div>
-          <Skeleton className="size-11 shrink-0 rounded-xl" />
+          <Skeleton className="size-11 shrink-0 rounded-full" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:gap-3">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-3 md:hidden">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-[25px] w-14 rounded-full" />
+        </div>
+        <div className="hidden grid-cols-2 gap-3 md:grid">
           {Array.from({ length: 2 }, (_, index) => (
             <div key={index} className="space-y-2 rounded-xl bg-card p-3 ring-1 ring-border md:rounded-2xl md:p-4">
               <Skeleton className="h-3 w-16" />
@@ -38,7 +42,7 @@ function ListingDetailsSkeleton() {
           ))}
         </div>
 
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3 max-md:mt-[15px]">
           <Skeleton className="size-11 shrink-0 rounded-full md:hidden" />
           <Skeleton className="h-11 min-w-0 flex-1 rounded-lg md:h-12 md:w-40 md:flex-none" />
         </div>
@@ -49,17 +53,30 @@ function ListingDetailsSkeleton() {
 
 function SellerSkeleton() {
   return (
-    <div className="order-3 rounded-2xl bg-card px-4 pt-3 pb-4 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
-      <div className="space-y-4 md:space-y-5">
+    <div className="order-3 rounded-2xl bg-card px-3.5 pt-3 pb-3.5 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
+      <div className="flex flex-col gap-[13px] md:gap-5">
         <div className="flex min-h-11 items-center gap-3 md:gap-4">
-          <Skeleton className="size-12 shrink-0 rounded-full md:size-14" />
+          <Skeleton className="size-11 shrink-0 rounded-full md:size-14" />
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-5 w-40 max-w-full md:h-6" />
             <Skeleton className="h-3 w-32 max-w-full" />
           </div>
+          <Skeleton className="h-3 w-20 shrink-0 max-[360px]:w-4 md:hidden" />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 md:gap-3">
+        <div className="border-t border-border pt-[13px] md:hidden">
+          <div className="mb-2 flex h-5 items-center justify-between">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-2/5" />
+          </div>
+          <div className="space-y-2 py-1">
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-5/6" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+        <div className="hidden grid-cols-2 gap-3 md:grid">
           {Array.from({ length: 2 }, (_, index) => (
             <div key={index} className="flex items-center gap-2 rounded-xl bg-muted/40 p-3 ring-1 ring-border md:gap-3 md:rounded-2xl md:p-4">
               <Skeleton className="size-4 shrink-0 rounded-full" />
@@ -71,7 +88,7 @@ function SellerSkeleton() {
           ))}
         </div>
 
-        <Skeleton className="h-12 w-full rounded-lg" />
+        <Skeleton className="hidden h-12 w-full rounded-lg md:block" />
       </div>
     </div>
   );
@@ -79,7 +96,7 @@ function SellerSkeleton() {
 
 function DescriptionSkeleton() {
   return (
-    <div className="order-4 overflow-hidden rounded-2xl bg-card ring-1 ring-border md:rounded-[2rem] xl:order-none">
+    <div className="order-4 hidden overflow-hidden rounded-[2rem] bg-card ring-1 ring-border md:block xl:order-none">
       <div className="border-b border-border px-4 py-3 md:px-7 md:py-5">
         <Skeleton className="h-6 w-32 md:h-7" />
       </div>
@@ -141,7 +158,7 @@ export function ListingDetailSkeleton() {
   return (
     <div aria-hidden="true" className="flex min-w-0 flex-col gap-4 md:gap-8">
       <section className="rounded-3xl bg-card p-3 shadow-sm ring-1 ring-border md:p-8">
-        <div className="grid gap-3 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
+        <div className="grid grid-cols-1 gap-3 md:gap-8 xl:grid-cols-[minmax(0,1.45fr)_minmax(256px,0.95fr)]">
           <div className="contents xl:flex xl:flex-col xl:gap-5">
             <div className="order-1 min-w-0 xl:order-none">
               <ListingPhotoGallerySkeleton />
