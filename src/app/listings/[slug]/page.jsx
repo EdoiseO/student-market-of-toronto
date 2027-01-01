@@ -281,8 +281,7 @@ export default async function ListingDetailPage({ params }) {
                         name={sellerName}
                         avatarPresetId={seller?.avatar_preset_id ?? null}
                         avatarUrl={seller?.avatar_url ?? null}
-                        className="h-12 w-12 rounded-xl md:h-14 md:w-14 md:rounded-2xl"
-                        fallbackClassName="rounded-xl md:rounded-2xl"
+                        className="size-12 md:size-14"
                       />
                       <div>
                         <p className="text-base font-semibold leading-tight text-zinc-950 dark:text-foreground md:text-xl md:leading-normal">
@@ -300,8 +299,7 @@ export default async function ListingDetailPage({ params }) {
                         name={sellerName}
                         avatarPresetId={seller?.avatar_preset_id ?? null}
                         avatarUrl={seller?.avatar_url ?? null}
-                        className="h-12 w-12 rounded-xl md:h-14 md:w-14 md:rounded-2xl"
-                        fallbackClassName="rounded-xl md:rounded-2xl"
+                        className="size-12 md:size-14"
                       />
                       <div>
                         <p className="text-base font-semibold leading-tight text-zinc-950 dark:text-foreground md:text-xl md:leading-normal">

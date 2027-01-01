@@ -62,7 +62,7 @@ function SellerSkeleton() {
     <div className="order-3 rounded-2xl bg-card p-4 ring-1 ring-border md:rounded-[2rem] md:p-7 xl:order-none">
       <div className="space-y-4 md:space-y-5">
         <div className="flex min-h-11 items-center gap-3 md:gap-4">
-          <Skeleton className="size-12 shrink-0 rounded-xl md:size-14 md:rounded-2xl" />
+          <Skeleton className="size-12 shrink-0 rounded-full md:size-14" />
           <div className="min-w-0 flex-1 space-y-2">
             <Skeleton className="h-5 w-40 max-w-full md:h-6" />
             <Skeleton className="h-3 w-32 max-w-full" />

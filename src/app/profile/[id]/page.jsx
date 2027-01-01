@@ -149,10 +149,8 @@ export default async function PublicProfilePage({ params, searchParams }) {
                 name={sellerName}
                 avatarPresetId={profile.avatar_preset_id ?? null}
                 avatarUrl={profile.avatar_url ?? null}
-                className="size-16 max-h-none max-w-none rounded-2xl after:rounded-2xl sm:size-28 sm:rounded-3xl sm:after:rounded-3xl"
-                imageClassName="rounded-2xl sm:rounded-3xl"
+                className="size-16 max-h-none max-w-none sm:size-28 sm:rounded-3xl"
                 imageSizes="(max-width: 639px) 64px, 112px"
-                fallbackClassName="rounded-2xl sm:rounded-3xl"
               />
             </div>
 
