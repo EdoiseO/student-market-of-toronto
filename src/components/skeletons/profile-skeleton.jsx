@@ -1,4 +1,4 @@
-import { ListingCardSkeleton } from "./listing-card-skeleton";
+import { ListingRailSkeleton } from "./listing-card-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProfileSkeleton() {
@@ -60,16 +60,7 @@ export function ProfileSkeleton() {
           <Skeleton className="h-11 w-24 shrink-0 rounded-xl" />
         </div>
 
-        <div className="-mx-1 flex items-start gap-3 overflow-hidden px-1 pb-3">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={index}
-              className="w-[calc((100%_-_0.75rem)/2)] max-w-48 min-w-0 flex-none sm:w-44 md:w-48 lg:w-52 lg:max-w-52"
-            >
-              <ListingCardSkeleton compact />
-            </div>
-          ))}
-        </div>
+        <ListingRailSkeleton />
       </section>
     </div>
   );

@@ -11,18 +11,7 @@ function CategoryResultsSectionSkeleton({ detailed = false }) {
         <Skeleton className="h-4 w-72 max-w-full" />
       </div>
 
-      {detailed ? (
-        <ListingGridSkeleton count={6} compact />
-      ) : (
-        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }, (_, index) => (
-            <Skeleton
-              key={index}
-              className="h-[200px] w-full rounded-xl md:h-[228px] lg:h-[240px]"
-            />
-          ))}
-        </div>
-      )}
+      <ListingGridSkeleton count={6} compact detailed={detailed} />
     </section>
   );
 }

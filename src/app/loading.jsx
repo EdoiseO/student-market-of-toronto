@@ -1,4 +1,4 @@
-import { ListingCardSkeleton } from "@/components/skeletons/listing-card-skeleton";
+import { ListingGridSkeleton } from "@/components/skeletons/listing-grid-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const HOME_CATEGORY_COUNT = 10;
@@ -11,23 +11,7 @@ function CategorySectionSkeleton({ detailed = false }) {
         <Skeleton className="h-4 w-64 max-w-full" />
       </div>
 
-      {detailed ? (
-        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className={index >= 4 ? "hidden xl:block" : undefined}>
-              <ListingCardSkeleton compact />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
-          {Array.from({ length: 6 }, (_, index) => (
-            <div key={index} className={index >= 4 ? "hidden xl:block" : undefined}>
-              <Skeleton className="h-[200px] w-full rounded-xl md:h-[228px] lg:h-[240px]" />
-            </div>
-          ))}
-        </div>
-      )}
+      <ListingGridSkeleton count={6} compact homePreview detailed={detailed} />
     </section>
   );
 }

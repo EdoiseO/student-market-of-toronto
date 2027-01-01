@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, UserRound } from "lucide-react";
 
 import { CardImage } from "@/components/card-image";
+import { ListingRail } from "@/components/listing-rail";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -310,32 +311,22 @@ export function ProfileListingsSection({ listings, sellerSchool }) {
       </p>
 
       {filteredListings.length > 0 ? (
-        <section
-          ref={scrollerRef}
-          role="list"
-          aria-labelledby="profile-active-listings-title"
-          className="-mx-2 -mt-2 flex snap-x snap-mandatory scroll-px-2 items-start gap-3 overflow-x-auto overscroll-x-contain px-2 pt-2 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <ListingRail ref={scrollerRef} aria-labelledby="profile-active-listings-title">
           {filteredListings.map((listing) => (
-            <div
+            <CardImage
               key={listing.id}
-              role="listitem"
-              className="w-[calc((100%_-_0.75rem)/2)] max-w-48 min-w-0 flex-none snap-start self-start sm:w-44 md:w-48 lg:w-52 lg:max-w-52"
-            >
-              <CardImage
-                badge={listing.badge}
-                title={listing.title}
-                price={formatPrice(listing.price, language)}
-                meta={listing.location || sellerSchool || t.torontoMeetup}
-                imageUrls={(listing.listing_images ?? []).map((image) => image.image_url)}
-                href={`/listings/${listing.slug}`}
-                imageAlt={listing.title}
-                imageSizes="(max-width: 429px) calc((100vw - 3.75rem) / 2), (max-width: 639px) 192px, (max-width: 767px) 176px, (max-width: 1023px) 192px, 208px"
-                compact
-              />
-            </div>
+              badge={listing.badge}
+              title={listing.title}
+              price={formatPrice(listing.price, language)}
+              meta={listing.location || sellerSchool || t.torontoMeetup}
+              imageUrls={(listing.listing_images ?? []).map((image) => image.image_url)}
+              href={`/listings/${listing.slug}`}
+              imageAlt={listing.title}
+              compact
+              rail
+            />
           ))}
-        </section>
+        </ListingRail>
       ) : (
         <Card className="rounded-3xl border-zinc-200 bg-zinc-50 py-0 shadow-none dark:bg-muted/40 dark:ring-border">
           <CardHeader className="px-6 py-6">

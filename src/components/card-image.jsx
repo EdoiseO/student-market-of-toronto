@@ -5,18 +5,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
   CardFooter,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card";
 import { getTranslatedListingBadge } from "@/lib/listing-badges";
 import { REMOTE_IMAGE_BLUR_DATA_URL } from "@/lib/image-config";
 import { cn } from "@/lib/utils";
 
 const HOVER_IMAGE_CYCLE_MS = 900;
+const GRID_IMAGE_SIZES = "(max-width: 767px) calc((100vw - 4.75rem) / 2), (max-width: 1199px) 33vw, (max-width: 1419px) 20vw, 230px";
+const RAIL_IMAGE_SIZES = "(max-width: 429px) calc((100vw - 3.75rem) / 2), (max-width: 767px) 192px, 208px";
+const DEFAULT_IMAGE_SIZES = "(max-width: 767px) calc(100vw - 4rem), (max-width: 1023px) 50vw, (max-width: 1535px) 33vw, 25vw";
 
 export function CardImage({
   badge,
@@ -26,7 +29,7 @@ export function CardImage({
   imageUrl,
   imageUrls,
   imageAlt = "Marketplace card",
-  imageSizes = "(max-width: 767px) calc(100vw - 4rem), (max-width: 1023px) 50vw, (max-width: 1535px) 33vw, 25vw",
+  imageSizes,
   actionLabel,
   href = "#",
   compact = false,
@@ -47,6 +50,8 @@ export function CardImage({
   const [activeImageIndex, setActiveImageIndex] = React.useState(0);
   const [isCycling, setIsCycling] = React.useState(false);
   const hasMultipleImages = images.length > 1;
+  const eager = prioritizeImage && activeImageIndex === 0;
+  const sizes = imageSizes ?? (rail ? RAIL_IMAGE_SIZES : compact ? GRID_IMAGE_SIZES : DEFAULT_IMAGE_SIZES);
 
   React.useEffect(() => {
     setActiveImageIndex((currentIndex) =>
@@ -91,15 +96,9 @@ export function CardImage({
     <Link
       href={href}
       className={cn(
-        // Paint on the link itself. Its content visibility clips descendant shadows and lifts.
-        "group block min-w-0 rounded-xl shadow-sm ring-1 ring-zinc-200/80 dark:ring-border [content-visibility:auto] [-webkit-tap-highlight-color:transparent]",
+        // Keep the shadow and focus outline outside the paint-contained content.
+        "group @container block h-full min-w-0 rounded-xl shadow-sm [-webkit-tap-highlight-color:transparent]",
         "transition-transform motion-safe:hover:-translate-y-0.5 motion-safe:focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:opacity-90",
-        rail ? "h-auto" : "h-full",
-        compact
-          ? rail
-            ? "[contain-intrinsic-size:auto_236px]"
-            : "[contain-intrinsic-size:auto_276px]"
-          : "[contain-intrinsic-size:auto_360px]",
       )}
       onPointerEnter={startPreview}
       onPointerLeave={stopPreview}
@@ -108,16 +107,15 @@ export function CardImage({
       aria-label={`${actionLabel ?? t.viewListing}: ${title}`}
     >
       <Card className={cn(
-        "w-full gap-0 bg-white pt-0 ring-0 dark:bg-card",
-        rail ? "h-auto" : "h-full",
+        "h-full w-full gap-0 border border-zinc-200/80 bg-white py-0 ring-0 dark:border-zinc-600 dark:bg-card [content-visibility:auto]",
+        // Reserve the 4:3 photo and the four lines of text while offscreen.
+        compact ? "[contain-intrinsic-height:auto_calc((100cqw_-_2px)*0.75_+_7.25rem)]" : "[contain-intrinsic-height:auto_360px]",
       )}>
         <div
           className={cn(
-            "relative w-full shrink-0 aspect-[4/3] overflow-hidden bg-zinc-200 dark:bg-muted",
+            "relative w-full shrink-0 overflow-hidden bg-zinc-200 dark:bg-muted",
             compact
-              ? rail
-                ? "h-auto aspect-[4/3]"
-                : "h-[108px] min-[430px]:h-[116px] md:h-[136px] lg:h-[148px]"
+              ? "aspect-[4/3]"
               : "h-[156px] min-[430px]:h-[168px] md:h-[200px] lg:h-[220px]",
           )}
         >
@@ -127,9 +125,9 @@ export function CardImage({
               src={images[activeImageIndex]}
               alt={imageAlt}
               fill
-              sizes={imageSizes}
-              loading={prioritizeImage && activeImageIndex === 0 ? "eager" : "lazy"}
-              fetchPriority={prioritizeImage && activeImageIndex === 0 ? "high" : "auto"}
+              sizes={eager ? sizes : `auto, ${sizes}`}
+              loading={eager ? "eager" : "lazy"}
+              fetchPriority={eager ? "high" : "auto"}
               placeholder="blur"
               blurDataURL={REMOTE_IMAGE_BLUR_DATA_URL}
               className="object-cover motion-safe:animate-in fade-in duration-500 ease-out"
@@ -141,11 +139,11 @@ export function CardImage({
             />
           )}
           {badge ? (
-            <div className={cn("absolute z-10", compact ? "left-2 top-2" : "left-3 top-3")}>
+            <div className={cn("absolute z-10", compact ? "inset-x-2 top-2" : "inset-x-3 top-3")}>
               <Badge
                 variant="secondary"
                 className={cn(
-                  "bg-white/90 text-zinc-900 dark:bg-background/90 dark:text-foreground",
+                  "max-w-full wrap-anywhere bg-white/90 text-zinc-900 dark:bg-background/90 dark:text-foreground",
                   compact && "px-2 py-0 text-xs",
                 )}
               >
@@ -157,14 +155,24 @@ export function CardImage({
         <CardContent className={cn("flex flex-1 flex-col", compact ? "gap-1.5 p-3" : "gap-2 p-4")}>
           <CardTitle
             className={cn(
-              "font-semibold text-zinc-950 dark:text-foreground [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden",
-              compact ? "min-h-10 text-sm leading-5" : "min-h-[3.5rem] text-lg",
+              "line-clamp-2 wrap-anywhere font-semibold text-zinc-950 dark:text-foreground",
+              compact ? "min-h-10 text-sm leading-5" : "min-h-14 text-lg leading-7",
             )}
           >
             {title}
           </CardTitle>
-          <p className={cn("font-bold text-foreground", compact ? "text-base" : "text-lg")}>{price}</p>
-          <p className={cn("truncate text-zinc-500 dark:text-muted-foreground", compact ? "text-xs" : "text-sm")}>{meta}</p>
+          <p
+            className={cn(
+              "font-bold text-foreground",
+              compact ? "text-base leading-6" : "text-lg",
+              compact && price?.length > 9 && "text-[clamp(0.75rem,10cqw,1rem)]",
+            )}
+          >
+            {price}
+          </p>
+          <p className={cn("truncate text-zinc-500 dark:text-muted-foreground", compact ? "min-h-4 text-xs" : "min-h-5 text-sm")}>
+            {meta}
+          </p>
         </CardContent>
         <CardFooter
           className={cn(

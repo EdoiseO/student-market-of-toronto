@@ -199,7 +199,7 @@ export default async function ListingDetailPage({ params }) {
               <Card className="order-2 rounded-2xl border-zinc-200 bg-zinc-50 py-0 shadow-none dark:bg-muted/40 dark:ring-border md:rounded-[2rem] xl:order-none">
                 <CardContent className="space-y-4 p-4 md:space-y-6 md:p-7">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-2 md:space-y-3">
+                    <div className="min-w-0 space-y-2 wrap-anywhere md:space-y-3">
                       <Badge
                         variant="outline"
                         className="w-fit border-zinc-300 bg-white text-[10px] text-zinc-700 dark:border-border dark:bg-background dark:text-foreground md:text-xs"
@@ -216,7 +216,7 @@ export default async function ListingDetailPage({ params }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                       <div className="hidden md:block">
                         <FavouriteButton
                           listingId={listing.id}

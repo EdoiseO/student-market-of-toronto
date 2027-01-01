@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { CardImage } from "@/components/card-image";
+import { ListingGrid } from "@/components/listing-grid";
 import { getListingBadgeKey } from "@/lib/listing-badges";
 import { getNearbyPageNumbers, parseCatalogPage } from "@/lib/catalog-pagination.mjs";
 import { translations } from "@/lib/translations";
@@ -120,7 +121,7 @@ export default async function CategoryAllPage({ params, searchParams }) {
 
         <section className="rounded-3xl bg-zinc-50 p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-muted/40 dark:ring-border md:p-6">
           {paginatedItems.length > 0 ? (
-            <div className="grid min-w-0 grid-cols-2 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+            <ListingGrid>
               {paginatedItems.map((item) => (
                 <CardImage
                   key={item.id}
@@ -131,11 +132,10 @@ export default async function CategoryAllPage({ params, searchParams }) {
                   imageUrls={(item.listing_images ?? []).map((image) => image.image_url)}
                   href={`/listings/${item.slug}`}
                   imageAlt={item.title}
-                  imageSizes="(max-width: 767px) calc((100vw - 5rem) / 2), (max-width: 1023px) calc((100vw - 27rem) / 2), (max-width: 1279px) calc((100vw - 29rem) / 3), (max-width: 1535px) 16vw, 220px"
                   compact
                 />
               ))}
-            </div>
+            </ListingGrid>
           ) : (
             <p className="text-sm text-zinc-500 dark:text-muted-foreground">
               {t.noListings}

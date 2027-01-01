@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { CardImage } from "@/components/card-image";
+import { ListingRail } from "@/components/listing-rail";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -103,33 +104,22 @@ export function SimilarListingsCarousel({ items }) {
       </div>
 
       {items.length > 0 ? (
-        <div
-          ref={scrollerRef}
-          role="list"
-          aria-labelledby="similar-listings-title"
-          className="-mx-2 -mt-2 flex snap-x snap-mandatory scroll-px-2 items-start gap-3 overflow-x-auto overscroll-x-contain px-2 pt-2 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <ListingRail ref={scrollerRef} aria-labelledby="similar-listings-title">
           {items.map((item) => (
-            <div
+            <CardImage
               key={item.slug}
-              role="listitem"
-              className="w-[calc((100%_-_0.75rem)/2)] max-w-48 min-w-0 flex-none snap-start self-start sm:w-44 md:w-48 lg:w-52 lg:max-w-52"
-            >
-              <CardImage
-                badge={item.badge}
-                title={item.title}
-                price={item.price}
-                meta={item.meta}
-                imageUrls={item.imageUrls}
-                href={`/listings/${item.slug}`}
-                imageAlt={item.title}
-                imageSizes="(max-width: 429px) calc((100vw - 3.75rem) / 2), (max-width: 639px) 192px, (max-width: 767px) 176px, (max-width: 1023px) 192px, 208px"
-                compact
-                rail
-              />
-            </div>
+              badge={item.badge}
+              title={item.title}
+              price={item.price}
+              meta={item.meta}
+              imageUrls={item.imageUrls}
+              href={`/listings/${item.slug}`}
+              imageAlt={item.title}
+              compact
+              rail
+            />
           ))}
-        </div>
+        </ListingRail>
       ) : (
         <p className="text-sm text-zinc-500 dark:text-muted-foreground">{t.noListings}</p>
       )}
